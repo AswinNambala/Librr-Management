@@ -43,7 +43,6 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
 
     if (!accessGranted) {
-      // stay on splash, or route to a retry/lock screen — your call
       return;
     }
 
