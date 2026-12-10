@@ -1,234 +1,199 @@
-import 'package:flutter/material.dart';
-import 'package:librrr_management/core/helpers/about_test_style.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:librrr_management/core/helpers/appbar_for_all.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    Widget buildSectionCard({
+      required String title,
+      required IconData icon,
+      required Widget child,
+    }) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: c.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 20, color: c.primary),
+                const SizedBox(width: 8),
+                Text(title, style: Theme.of(context).textTheme.titleMedium),
+              ],
+            ),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
+      );
+    }
+
+    const features = [
+      'Add, edit, delete books and members',
+      'Record borrow and return dates',
+      'View available and borrowed books',
+      'Works offline without internet',
+      'Built using Flutter and Hive',
+    ];
+
     return Scaffold(
+      backgroundColor: c.background,
       appBar: const AppBarForAll(
         appBarTitle: 'About',
         navToBorrow: false,
       ),
-      body: LayoutBuilder(builder: (context, constraints) {
-        bool isWeb = constraints.maxWidth > 600;
-        return Padding(
-          padding: const EdgeInsets.all(20),
-          child: Center(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Container(
-                    height: isWeb ? 200 : 120,
-                    width: isWeb ? 200 : 120,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.rectangle,
-                      borderRadius: BorderRadius.circular(15),
-                      color: Colors.white,
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black26,
-                          offset: Offset(2, 6),
-                          blurRadius: 10,
-                        ),
-                      ],
-                    ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Column(
+              children: [
+                Container(
+                  height: 96,
+                  width: 96,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(24),
+                    color: c.primaryContainer,
+                    border: Border.all(color: c.outlineVariant),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
                     child: Image.asset(
                       'assets/logo for librr1.png',
-                      fit: BoxFit.cover,
+                      fit: BoxFit.contain,
                     ),
                   ),
-                  const SizedBox(
-                    height: 10,
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Librr Management',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: c.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: c.outlineVariant),
                   ),
-                  AboutTestStyle(
-                    text: 'Librr Management',
-                    styleText: Theme.of(context).textTheme.headlineMedium,
+                  child: Text('Version 2.1.2', style: context.monoStyle),
+                ),
+                const SizedBox(height: 24),
+                buildSectionCard(
+                  title: 'About the App',
+                  icon: Icons.info_outline_rounded,
+                  child: Text(
+                    'This app helps manage library books, members, and borrowing activities. '
+                    'You can track available books, borrowed books, late returns, and member details easily in one place.',
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.copyWith(height: 1.5),
                   ),
-                  const SizedBox(
-                    height: 5,
+                ),
+                const SizedBox(height: 14),
+                buildSectionCard(
+                  title: 'Key Features',
+                  icon: Icons.auto_awesome_outlined,
+                  child: Column(
+                    children: features
+                        .map(
+                          (f) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(Icons.check_circle_rounded,
+                                    size: 18, color: c.primary),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(f,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                        .toList(),
                   ),
-                  AboutTestStyle(
-                    text: 'Version 2.1.2',
-                    styleText: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(
-                    height: 20,
-                  ),
-                  Column(
+                ),
+                const SizedBox(height: 14),
+                buildSectionCard(
+                  title: 'Developer Info',
+                  icon: Icons.code_rounded,
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AboutTestStyle(
-                        text: 'About the App',
-                        styleText: Theme.of(context).textTheme.headlineSmall,
+                      Text(
+                        'Developed By : Aswin Nambala',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      AboutTestStyle(
-                        text:
-                            'This app helps manage library books, members, and borrowing activities.'
-                            'You can track available books, borrowed books, late returns, and member details easily in one place.',
-                        styleText: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                      const SizedBox(
-                        height: 50,
-                      ),
-                      Row(
-                        mainAxisAlignment: isWeb? MainAxisAlignment.start : MainAxisAlignment.center,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              AboutTestStyle(
-                                text: 'Key Features',
-                                styleText:
-                                    Theme.of(context).textTheme.headlineSmall,
-                              ),
-                              const SizedBox(
-                                height: 10,
-                              ),
-                              AboutTestStyle(
-                                text: '- Add, edit, delete books and members',
-                                styleText:
-                                    Theme.of(context).textTheme.bodyMedium,
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              AboutTestStyle(
-                                text: '- Record borrow and return dates',
-                                styleText:
-                                    Theme.of(context).textTheme.bodyMedium,
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              AboutTestStyle(
-                                text: '- View available and borrowed books',
-                                styleText:
-                                    Theme.of(context).textTheme.bodyMedium,
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              AboutTestStyle(
-                                text: '- Works offline without internet',
-                                styleText:
-                                    Theme.of(context).textTheme.bodyMedium,
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              AboutTestStyle(
-                                text: '- Built using Flutter and Hive.',
-                                styleText:
-                                    Theme.of(context).textTheme.bodyMedium,
-                              ),
-                              const SizedBox(
-                                height: 40,
-                              ),
-                              AboutTestStyle(
-                                text: 'Developer Info',
-                                styleText:
-                                    Theme.of(context).textTheme.headlineSmall,
-                              ),
-                              const SizedBox(
-                                height: 10,
-                              ),
-                              AboutTestStyle(
-                                text: 'Developed By : Aswin Nambala',
-                                styleText: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall!
-                                    .copyWith(fontWeight: FontWeight.bold),
-                              ),
-                              const SizedBox(
-                                height: 10,
-                              ),
-                              AboutTestStyle(
-                                text: 'Email ID : uanachu8271@gmail.com',
-                                styleText:
-                                    Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      const SizedBox(
-                        height: 50,
-                      ),
-                      AboutTestStyle(
-                        text: 'Privacy',
-                        styleText: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      AboutTestStyle(
-                        text:
-                            'This app keeps your data private by storing it only on your device.',
-                        styleText: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(
-                        height: 40,
-                      ),
-                      Row(
-                        mainAxisAlignment: isWeb? MainAxisAlignment.start : MainAxisAlignment.center,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              AboutTestStyle(
-                                text: 'Payment Details',
-                                styleText:
-                                    Theme.of(context).textTheme.headlineSmall,
-                              ),
-                              const SizedBox(
-                                height: 10,
-                              ),
-                              SelectableText(
-                                'UPI ID : 9633173658@superyes',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              AboutTestStyle(
-                                text: 'Bank Name : Federal Bank',
-                                styleText:
-                                    Theme.of(context).textTheme.bodySmall,
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              AboutTestStyle(
-                                text: 'Bank Account Number : 111901154778',
-                                styleText:
-                                    Theme.of(context).textTheme.bodySmall,
-                              ),
-                              const SizedBox(
-                                height: 5,
-                              ),
-                              AboutTestStyle(
-                                text: 'IFSC : FDRL0001119',
-                                styleText:
-                                    Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ],
+                      const SizedBox(height: 6),
+                      Text(
+                        'Email ID : uanachu8271@gmail.com',
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
-                  )
-                ],
-              ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                buildSectionCard(
+                  title: 'Privacy',
+                  icon: Icons.verified_user_outlined,
+                  child: Text(
+                    'This app keeps your data private by storing it only on your device.',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                buildSectionCard(
+                  title: 'Payment Details',
+                  icon: Icons.account_balance_outlined,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SelectableText(
+                        'UPI ID : 9633173658@superyes',
+                        style: context.monoStyle.copyWith(color: c.onSurface),
+                      ),
+                      const SizedBox(height: 6),
+                      Text('Bank Name : Federal Bank',
+                          style: Theme.of(context).textTheme.bodySmall),
+                      const SizedBox(height: 4),
+                      Text('Bank Account Number : 111901154778',
+                          style: context.monoStyle),
+                      const SizedBox(height: 4),
+                      Text('IFSC : FDRL0001119', style: context.monoStyle),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ],
             ),
           ),
-        );
-      }),
+        ),
+      ),
     );
   }
 }

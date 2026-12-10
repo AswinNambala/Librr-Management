@@ -1,5 +1,5 @@
 import 'dart:developer';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:librrr_management/features/notifications/controllers/notifications_utils.dart';
 import 'package:librrr_management/data/data_sources/local_data/db_main_functions.dart';
@@ -27,7 +27,9 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      theme: lightTheme,
       darkTheme: darkTheme,
+      themeMode: ThemeMode.system,
       home: const SplashScreen(),
       debugShowCheckedModeBanner: false,
     );

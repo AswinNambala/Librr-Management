@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/features/about/pages/src_about.dart';
 import 'package:librrr_management/features/books/pages/src_list_of_books.dart';
 import 'package:librrr_management/features/members/pages/src_member_list.dart';
@@ -15,51 +16,44 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
   const MobileAppBar({super.key, required this.scaffoldKey});
 
   @override
-  Size get preferredSize => const Size.fromHeight(65);
+  Size get preferredSize => const Size.fromHeight(64);
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return AppBar(
       automaticallyImplyLeading: false,
-      toolbarHeight: 80,
-      backgroundColor: Colors.transparent,
-      flexibleSpace: Container(
-        decoration: const BoxDecoration(
-          color: Colors.black,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black26,
-              offset: Offset(0, 3),
-              blurRadius: 6,
-            )
-          ],
-        ),
+      toolbarHeight: 64,
+      backgroundColor: c.surfaceContainer,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Container(height: 1, color: c.outlineVariant),
       ),
       title: Row(
         children: [
           Container(
-            width: 50,
-            height: 50,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [
-                  Theme.of(context).colorScheme.primary,
-                  Theme.of(context).colorScheme.secondary
-                ]),
-                borderRadius: BorderRadius.circular(12)),
-            child: Image.asset("assets/home icons.png"),
+              color: c.primary,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              Icons.local_library_rounded,
+              color: c.onPrimary,
+              size: 20,
+            ),
           ),
-          const SizedBox(width: 8),
-          const Expanded(
+          const SizedBox(width: 10),
+          Expanded(
             child: Text(
               'Librr Management',
               overflow: TextOverflow.ellipsis,
               maxLines: 1,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 24,
-                letterSpacing: 1,
-                color: Colors.white,
-              ),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
         ],
@@ -68,15 +62,18 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: Container(
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
-              color:
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
+              color: c.surfaceContainerHigh,
               shape: BoxShape.circle,
+              border: Border.all(color: c.outlineVariant),
             ),
             child: IconButton(
+              padding: EdgeInsets.zero,
               onPressed: () => scaffoldKey.currentState!.openDrawer(),
-              icon: const Icon(Icons.menu, size: 28, color: Colors.white),
-              splashRadius: 24,
+              icon: Icon(Icons.menu_rounded, size: 22, color: c.onSurface),
+              splashRadius: 22,
             ),
           ),
         ),
@@ -87,102 +84,146 @@ class MobileAppBar extends StatelessWidget implements PreferredSizeWidget {
 
 // mobile screen drawer sections of the home page
 Widget? mobileScreenDrawer(BuildContext context) {
+  final c = context.appColors;
   final List<Map<String, dynamic>> drawerItems = [
-    {'title': 'Membership Plans', 'widget': const MembershipPlan()},
-    {'title': 'Members List', 'widget': const MemberList()},
-    {'title': 'Books Lists', 'widget': const ListOfBooks()},
-    {'title': 'List of Reqested Book', 'widget': const ListOfRequestBook()},
-    {'title': 'Report', 'widget': const ReportScreen()},
-    {'title': 'QR Code', 'widget': const QrCodeScreen()},
-    {'title': 'Setting', 'widget': const SettingScreen()},
-    {'title': 'About', 'widget': const AboutScreen()},
+    {
+      'title': 'Membership Plans',
+      'icon': Icons.workspace_premium_outlined,
+      'widget': const MembershipPlan(),
+    },
+    {
+      'title': 'Members List',
+      'icon': Icons.groups_outlined,
+      'widget': const MemberList(),
+    },
+    {
+      'title': 'Books Lists',
+      'icon': Icons.menu_book_outlined,
+      'widget': const ListOfBooks(),
+    },
+    {
+      'title': 'List of Requested Book',
+      'icon': Icons.bookmark_add_outlined,
+      'widget': const ListOfRequestBook(),
+    },
+    {
+      'title': 'Report',
+      'icon': Icons.bar_chart_rounded,
+      'widget': const ReportScreen(),
+    },
+    {
+      'title': 'QR Code',
+      'icon': Icons.qr_code_2_rounded,
+      'widget': const QrCodeScreen(),
+    },
+    {
+      'title': 'Setting',
+      'icon': Icons.settings_outlined,
+      'widget': const SettingScreen(),
+    },
+    {
+      'title': 'About',
+      'icon': Icons.info_outline_rounded,
+      'widget': const AboutScreen(),
+    },
   ];
+
   return Drawer(
+    backgroundColor: c.surfaceContainer,
+    surfaceTintColor: Colors.transparent,
     shape: const RoundedRectangleBorder(),
-    child: Stack(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                Theme.of(context).colorScheme.surface
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+    child: SafeArea(
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.outlineVariant)),
             ),
-          ),
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              SizedBox(
-                height: 130,
-                child: DrawerHeader(
-                  decoration: const BoxDecoration(color: Colors.black),
-                  child: Row(
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: c.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.admin_panel_settings_outlined,
+                    size: 24,
+                    color: c.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CircleAvatar(
-                        radius: 30,
-                        backgroundColor: Theme.of(context).colorScheme.tertiary,
-                        child: const Icon(Icons.person,
-                            size: 30, color: Colors.white),
+                      Text(
+                        'Welcome Admin',
+                        style: Theme.of(context).textTheme.titleLarge,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Text(
-                          'Welcome Admin',
-                          style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white),
-                        ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Librr Management',
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   ),
                 ),
-              ),
-              ...drawerItems.map((item) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Card(
-                      elevation: 2,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .surfaceTint
-                          .withValues(alpha: 0.5),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: ListTile(
-                        leading: const Icon(Icons.arrow_forward_ios,
-                            color: Colors.white),
-                        title: Text(
-                          item['title'],
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        onTap: () {
-                          Navigator.pop(context);
-                          navigateTo(item['widget'], context);
-                        },
-                        hoverColor: Colors.white.withValues(alpha: 0.1),
-                        splashColor: Colors.white.withValues(alpha: 0.2),
-                      ),
-                    ),
-                  )),
-            ],
+              ],
+            ),
           ),
-        ),
-        const Positioned(
-            bottom: 50,
-            left: 100,
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              itemCount: drawerItems.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 4),
+              itemBuilder: (context, index) {
+                final item = drawerItems[index];
+                return ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  leading: Icon(
+                    item['icon'] as IconData,
+                    color: c.onSurfaceVariant,
+                    size: 22,
+                  ),
+                  title: Text(
+                    item['title'] as String,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          fontSize: 15,
+                        ),
+                  ),
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: c.outline,
+                    size: 20,
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    navigateTo(item['widget'] as Widget, context);
+                  },
+                );
+              },
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.outlineVariant)),
+            ),
             child: Text(
-              'Version 1.0.0',
-              style: TextStyle(color: Colors.white, fontSize: 16),
-            ))
-      ],
+              'Version 2.0.0',
+              style: context.monoStyle.copyWith(fontSize: 12),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }

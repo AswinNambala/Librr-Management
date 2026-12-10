@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/data/models/borrowed_books/borrowed_book_class.dart';
 import 'package:librrr_management/features/late_entry/provider/late_entry_provider.dart';
 import 'package:librrr_management/features/members/widget/add_members.dart';
@@ -58,13 +59,14 @@ class _LateEntryBooksState extends ConsumerState<LateEntryBooks> {
       return;
     }
 
-    final error = await ref.read(lateEntryNotifierProvider.notifier).finalizeLateReturn(
-          borrowedBook: widget.borrowedBookDetails,
-          returnedByMemberId: lMembersId.text,
-          returnedByMemberName: lMemberName.text,
-          fineAmountText: lLateAmount.text,
-          returnDateText: lReturnDate.text,
-        );
+    final error =
+        await ref.read(lateEntryNotifierProvider.notifier).finalizeLateReturn(
+              borrowedBook: widget.borrowedBookDetails,
+              returnedByMemberId: lMembersId.text,
+              returnedByMemberName: lMemberName.text,
+              fineAmountText: lLateAmount.text,
+              returnDateText: lReturnDate.text,
+            );
 
     if (!mounted) return;
 
@@ -79,131 +81,159 @@ class _LateEntryBooksState extends ConsumerState<LateEntryBooks> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Scaffold(
+      backgroundColor: c.background,
       appBar: const AppBarForAll(
-        appBarTitle: 'Late book entry',
+        appBarTitle: 'Late Book Entry',
         navToBorrow: false,
       ),
       body: LayoutBuilder(builder: (context, constraints) {
-        bool isWeb = constraints.maxWidth > 700;
         return SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(15),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AllTextFormField(
-                  controller: lMemberName,
-                  hint: 'Member Name',
-                  readOnly: true,
-                ),
-                const SizedBox(height: 15),
-                AllTextFormField(
-                  controller: lMembersId,
-                  hint: 'Members Id',
-                  readOnly: true,
-                ),
-                const SizedBox(height: 15),
-                AllTextFormField(
-                  controller: lOrgReturnDate,
-                  hint: 'Return Date',
-                  readOnly: true,
-                ),
-                const SizedBox(height: 15),
-                AllTextFormField(
-                  controller: lReturnDate,
-                  hint: 'Click for returned date',
-                  readOnly: true, 
-                  onTap: () {
-                    setState(() {
-                      final todaysDate = DateTime.now();
-                      final formatter = DateFormat('dd-MM-yyyy');
-                      lReturnDate.text = formatter.format(todaysDate);
-                    });
-                  },
-                ),
-                const SizedBox(height: 15),
-                AllTextFormField(
-                  controller: lLateAmount,
-                  hint: 'Fine Amount',
-                ),
-                const SizedBox(height: 10),
-                if (paymentCompleted)
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.task_alt_outlined,
-                        color: Colors.green,
-                        size: 30,
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: c.errorContainer,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: c.error.withValues(alpha: 0.3),
                       ),
-                      const SizedBox(width: 8), 
-                      Expanded(
-                        child: Text(
-                          'Membership payment is now completed',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ),
-                    ],
-                  ),
-                const SizedBox(height: 15),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                            fixedSize: isWeb
-                                ? const Size(400, 50)
-                                : const Size(170, 40),
-                            backgroundColor:
-                                Colors.black.withValues(alpha: 0.8)),
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(
-                          'Cancel',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall!
-                              .copyWith(color: Colors.red),
-                        )),
-                    if (!paymentCompleted)
-                      ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                              fixedSize: isWeb
-                                  ? const Size(400, 50)
-                                  : const Size(170, 40),
-                              backgroundColor:
-                                  Colors.black.withValues(alpha: 0.8)),
-                          onPressed: () async {
-                            bool cases = await bottomsheetforPayment(context);
-                            if (!mounted) return;
-                            if (cases) {
-                              setState(() {
-                                paymentCompleted = true;
-                              });
-                            }
-                          },
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.warning_amber_rounded,
+                            color: c.onErrorContainer, size: 22),
+                        const SizedBox(width: 10),
+                        Expanded(
                           child: Text(
-                            'Payment',
+                            'Overdue Return · Calculated fine: ₹${lLateAmount.text} (₹5 / day)',
                             style: Theme.of(context)
                                 .textTheme
-                                .headlineSmall!
-                                .copyWith(color: Colors.red),
-                          )),
-                    if (paymentCompleted)
-                      ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            fixedSize: isWeb
-                                ? const Size(400, 50)
-                                : const Size(170, 40),
-                            backgroundColor: Colors.red.withValues(alpha: 0.8),
+                                .labelLarge
+                                ?.copyWith(color: c.onErrorContainer),
                           ),
-                          onPressed: _onFinePaid,
-                          child: const Text(
-                            'Fine paid',
-                            style: TextStyle(fontSize: 24, color: Colors.white),
-                          )),
-                  ],
-                )
-              ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text('Loan Summary',
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 10),
+                  AllTextFormField(
+                    controller: lMemberName,
+                    label: 'Member Name',
+                    readOnly: true,
+                  ),
+                  const SizedBox(height: 12),
+                  AllTextFormField(
+                    controller: lMembersId,
+                    label: 'Member ID',
+                    readOnly: true,
+                    isMono: true,
+                  ),
+                  const SizedBox(height: 12),
+                  AllTextFormField(
+                    controller: lOrgReturnDate,
+                    label: 'Original Return Date',
+                    readOnly: true,
+                  ),
+                  const SizedBox(height: 20),
+                  Text('Return & Fine Calculation',
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 10),
+                  AllTextFormField(
+                    controller: lReturnDate,
+                    label: 'Actual Returned Date',
+                    hint: 'Tap to fill today\'s date',
+                    readOnly: true,
+                    suffixIcon: Icon(Icons.today_rounded,
+                        size: 20, color: c.primary),
+                    onTap: () {
+                      setState(() {
+                        final todaysDate = DateTime.now();
+                        final formatter = DateFormat('dd-MM-yyyy');
+                        lReturnDate.text = formatter.format(todaysDate);
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  AllTextFormField(
+                    controller: lLateAmount,
+                    label: 'Fine Amount (₹)',
+                    hint: 'Fine amount',
+                    keyboardType: TextInputType.number,
+                  ),
+                  const SizedBox(height: 16),
+                  if (paymentCompleted)
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: c.successContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.check_circle_outline_rounded,
+                              color: c.onSuccessContainer, size: 22),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Fine payment completed',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelLarge
+                                  ?.copyWith(color: c.onSuccessContainer),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('Cancel'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      if (!paymentCompleted)
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              bool cases = await bottomsheetforPayment(context);
+                              if (!mounted) return;
+                              if (cases) {
+                                setState(() {
+                                  paymentCompleted = true;
+                                });
+                              }
+                            },
+                            child: const Text('Collect Payment'),
+                          ),
+                        ),
+                      if (paymentCompleted)
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: _onFinePaid,
+                            child: const Text('Fine Paid'),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
             ),
           ),
         );

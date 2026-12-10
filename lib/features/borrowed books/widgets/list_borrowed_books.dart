@@ -1,32 +1,65 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/features/borrowed%20books/controllers/borrowed_book_utils.dart';
 import 'package:librrr_management/data/models/borrowed_books/borrowed_book_class.dart';
 import 'package:librrr_management/features/borrowed%20books/widgets/profile_bottom_sheet.dart';
 import 'package:librrr_management/core/helpers/menu_options.dart';
 
-// list of borrowed books gird view design
+class _DueStatusPill extends StatelessWidget {
+  final int remainingDate;
+  const _DueStatusPill({required this.remainingDate});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final bool isLate = remainingDate < 0;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: isLate ? c.errorContainer : c.successContainer,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isLate
+                ? Icons.warning_amber_rounded
+                : Icons.schedule_rounded,
+            size: 13,
+            color: isLate ? c.onErrorContainer : c.onSuccessContainer,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            isLate ? 'Late' : '$remainingDate days left',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: isLate ? c.onErrorContainer : c.onSuccessContainer,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 Widget borrowedBuildGridViewBuilder(
     BuildContext context, BorrowedBookClass borrowedBookInfo, int index) {
+  final c = context.appColors;
+  final isDark = Theme.of(context).brightness == Brightness.dark;
   final remainingDate = BorrowedBookUtils.borrowedBookRemainingDateCalculate(
       context, borrowedBookInfo);
 
-  return InkWell(
-    onTap: () {
-      borrowedBooksProfileBottomSheet(context, borrowedBookInfo, index);
-    },
-    child: Container(
-      margin: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
-        color: Theme.of(context).cardTheme.color,
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 4,
-            offset: Offset(2, 2),
-          )
-        ],
-      ),
+  return Material(
+    color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: BorderSide(color: c.outlineVariant),
+    ),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () {
+        borrowedBooksProfileBottomSheet(context, borrowedBookInfo, index);
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -35,19 +68,18 @@ Widget borrowedBuildGridViewBuilder(
             child: Container(
               width: double.infinity,
               decoration: BoxDecoration(
-                shape: BoxShape.rectangle,
-                color: Theme.of(context).colorScheme.onTertiary,
-                borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(10),
-                    topRight: Radius.circular(10)),
+                color: c.surfaceContainerHigh,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(15)),
               ),
-              child: const Icon(Icons.book, size: 30),
+              child: Icon(Icons.menu_book_rounded,
+                  size: 36, color: c.onSurfaceVariant),
             ),
           ),
           Expanded(
             flex: 2,
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 5, left: 8, right: 8),
+              padding: const EdgeInsets.all(10),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,39 +89,26 @@ Widget borrowedBuildGridViewBuilder(
                     children: [
                       Text(
                         borrowedBookInfo.bookName,
-                        style: Theme.of(context).textTheme.titleMedium,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontSize: 14),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         borrowedBookInfo.memberName,
-                        style: Theme.of(context).textTheme.bodySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(fontSize: 12),
                       ),
                     ],
                   ),
-                  const SizedBox(
-                    height: 5,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 4, horizontal: 8),
-                        decoration: BoxDecoration(
-                          color: remainingDate < 0
-                              ? Theme.of(context).colorScheme.secondary
-                              : Colors.green,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          remainingDate >= 0
-                              ? '$remainingDate days left'
-                              : 'Late',
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                      ),
-                    ],
-                  )
+                  _DueStatusPill(remainingDate: remainingDate),
                 ],
               ),
             ),
@@ -100,7 +119,6 @@ Widget borrowedBuildGridViewBuilder(
   );
 }
 
-// borrowed books listing sections
 class BorrowedBooksListingSection extends StatefulWidget {
   final List<BorrowedBookClass> fliteredBorrowedBooks;
   const BorrowedBooksListingSection(
@@ -115,65 +133,81 @@ class _BorrowedBooksListingSectionState
     extends State<BorrowedBooksListingSection> {
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 16),
       itemCount: widget.fliteredBorrowedBooks.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final borrowedBookData = widget.fliteredBorrowedBooks[index];
         final remainingDate =
             BorrowedBookUtils.borrowedBookRemainingDateCalculate(
                 context, borrowedBookData);
 
-        return Card(
-          color: Theme.of(context).cardTheme.color,
-          elevation: 4,
-          margin: const EdgeInsets.symmetric(vertical: 8),
+        return Material(
+          color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: c.outlineVariant),
           ),
-          child: ListTile(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
             onTap: () {
               borrowedBooksProfileBottomSheet(context, borrowedBookData, index);
             },
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            leading: const CircleAvatar(
-                child: Icon(
-              Icons.book,
-              color: Colors.white,
-            )),
-            title: Text(
-              borrowedBookData.bookName,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  borrowedBookData.memberName,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 5),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: remainingDate < 0
-                        ? Theme.of(context).colorScheme.secondary
-                        : Colors.green,
-                    borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: remainingDate < 0
+                          ? c.errorContainer
+                          : c.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.menu_book_rounded,
+                      color: remainingDate < 0
+                          ? c.onErrorContainer
+                          : c.onPrimaryContainer,
+                      size: 22,
+                    ),
                   ),
-                  child: Text(
-                    remainingDate >= 0 ? '$remainingDate days left' : 'Late',
-                    style: Theme.of(context).textTheme.titleSmall,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          borrowedBookData.bookName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          borrowedBookData.memberName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 8),
+                        _DueStatusPill(remainingDate: remainingDate),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-            trailing: BorrowedBookOptionsMenu(
-              remainDays: remainingDate,
-              borrowedBookData: borrowedBookData,
-              index: index,
-              closeParentSheetOnReturn: false, 
+                  BorrowedBookOptionsMenu(
+                    remainDays: remainingDate,
+                    borrowedBookData: borrowedBookData,
+                    index: index,
+                    closeParentSheetOnReturn: false,
+                  ),
+                ],
+              ),
             ),
           ),
         );

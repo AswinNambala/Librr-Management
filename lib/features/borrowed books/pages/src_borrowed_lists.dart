@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/features/borrowed%20books/providers/borrowed_book_providers.dart';
 import 'package:librrr_management/features/borrowed%20books/widgets/list_borrowed_books.dart';
 import 'package:librrr_management/features/dash%20board/pages/src_home_page.dart';
@@ -34,13 +35,15 @@ class _BorrowedBooksListState extends ConsumerState<BorrowedBooksList> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final fliteredBorrowedBooks = ref.watch(filteredBorrowedBooksProvider);
     final isGridView = ref.watch(borrowedGridViewProvider);
     final borrowedBookNo = fliteredBorrowedBooks.length.toString();
 
     return Scaffold(
+      backgroundColor: c.background,
       appBar: const AppBarForAll(
-        appBarTitle: 'Borrowed Books Lists',
+        appBarTitle: 'Borrowed Books',
         navToBorrow: false,
       ),
       bottomNavigationBar: BottomNavBar(
@@ -49,62 +52,56 @@ class _BorrowedBooksListState extends ConsumerState<BorrowedBooksList> {
           clearNavigateToHome(const DashboardScreen(), context);
         },
       ),
-      body: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomCenter,
-            colors: [
-              Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              Theme.of(context).colorScheme.surface,
-            ],
-          ),
-        ),
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: Column(
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Borrowed Books',
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "$borrowedBookNo books available",
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ],
+                Text(
+                  '$borrowedBookNo books currently borrowed',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: c.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
                 ),
                 Container(
+                  padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(5),
-                    color: Colors.black,
+                    color: c.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: c.outlineVariant),
                   ),
-                  child: IconButton(
-                    onPressed: () {
-                      ref.read(borrowedGridViewProvider.notifier).state =
-                          !isGridView;
-                    },
-                    icon: Icon(
-                      isGridView ? Icons.list : Icons.grid_view,
-                      size: 30,
-                      color: Colors.white,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _ToggleBtn(
+                        icon: Icons.view_list_rounded,
+                        isSelected: !isGridView,
+                        onTap: () => ref
+                            .read(borrowedGridViewProvider.notifier)
+                            .state = false,
+                      ),
+                      const SizedBox(width: 2),
+                      _ToggleBtn(
+                        icon: Icons.grid_view_rounded,
+                        isSelected: isGridView,
+                        onTap: () => ref
+                            .read(borrowedGridViewProvider.notifier)
+                            .state = true,
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
             SearchTextFormField(
               searchString: searchText,
-              hintText: 'Search books, Id...',
+              hintText: 'Search books, ID...',
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 14),
             Expanded(
               child: LayoutBuilder(builder: (context, constraints) {
                 int crossAxisCount = 2;
@@ -119,18 +116,29 @@ class _BorrowedBooksListState extends ConsumerState<BorrowedBooksList> {
                 }
 
                 if (fliteredBorrowedBooks.isEmpty) {
-                  return const Center(child: Text('No Books available'));
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.assignment_returned_outlined,
+                            size: 48, color: c.outline),
+                        const SizedBox(height: 12),
+                        Text('No Books available',
+                            style: Theme.of(context).textTheme.titleMedium),
+                      ],
+                    ),
+                  );
                 }
 
                 return isGridView
                     ? GridView.builder(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.only(bottom: 16),
                         gridDelegate:
                             SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: crossAxisCount,
-                          crossAxisSpacing: 15,
-                          mainAxisSpacing: 15,
-                          childAspectRatio: 0.60,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 0.68,
                         ),
                         itemCount: fliteredBorrowedBooks.length,
                         itemBuilder: (context, index) {
@@ -143,8 +151,38 @@ class _BorrowedBooksListState extends ConsumerState<BorrowedBooksList> {
                         fliteredBorrowedBooks: fliteredBorrowedBooks,
                       );
               }),
-            )
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ToggleBtn extends StatelessWidget {
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+  const _ToggleBtn(
+      {required this.icon, required this.isSelected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        width: 34,
+        height: 32,
+        decoration: BoxDecoration(
+          color: isSelected ? c.primary : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(
+          icon,
+          size: 18,
+          color: isSelected ? c.onPrimary : c.onSurfaceVariant,
         ),
       ),
     );

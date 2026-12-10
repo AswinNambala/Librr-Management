@@ -1,67 +1,73 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 
 class DashBoardContainer extends StatelessWidget {
   final IconData icon;
   final String subHead;
   final Color? boxColor;
+  final Color? iconBgColor;
   final String count;
 
   const DashBoardContainer({
     super.key,
     required this.icon,
     required this.boxColor,
+    this.iconBgColor,
     required this.subHead,
     required this.count,
   });
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
+    final Color accent = boxColor ?? c.primary;
+    final Color badgeBg = iconBgColor ?? accent.withValues(alpha: 0.14);
+
     return Container(
-      height: 160,
-      padding: const EdgeInsets.only(top: 15, right: 15, left: 10),
+      constraints: const BoxConstraints(minHeight: 132),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [
-              boxColor!.withValues(alpha: 0.2),
-              boxColor!.withValues(alpha: 0.25)
-            ]),
-        boxShadow: const [
-          BoxShadow(color: Colors.black26, offset: Offset(2, 6), blurRadius: 10),
-        ],
+        color: Theme.of(context).brightness == Brightness.dark
+            ? c.surfaceContainerLow
+            : c.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: c.outlineVariant, width: 1),
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 30, color: boxColor),
-                const SizedBox(height: 5),
-                Text(
-                  subHead,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
-                      ?.copyWith(color: boxColor),
-                ),
-              ],
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: badgeBg,
+              borderRadius: BorderRadius.circular(12),
             ),
+            child: Icon(icon, size: 22, color: accent),
           ),
-          Text(
-            count,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+          const SizedBox(height: 16),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                count,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subHead.replaceAll('\n', ' '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
           ),
         ],
       ),
@@ -69,19 +75,18 @@ class DashBoardContainer extends StatelessWidget {
   }
 }
 
-// shimmer_dashboard_container.dart (or wherever it lives)
 class ShimmerDashBoardContainer extends StatelessWidget {
   const ShimmerDashBoardContainer({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Container(
-      height: 160,
-      width: 180,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.grey[300],
-        borderRadius: BorderRadius.circular(20),
+        color: c.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: c.outlineVariant),
       ),
     );
   }

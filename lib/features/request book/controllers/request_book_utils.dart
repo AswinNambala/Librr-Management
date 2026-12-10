@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:librrr_management/data/models/requested_books/request_book_class.dart';
 import 'package:librrr_management/features/books/pages/src_add_book.dart';
@@ -14,23 +14,24 @@ class ConfirmStockedBookDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return AlertDialog(
       title: const Text('Confirm book is stocked'),
-      content: const Text('Are you sure this book is stocked in library'),
+      content: const Text('Are you sure this book is stocked in library?'),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text('Cancel', style: Theme.of(context).textTheme.bodyLarge),
+          child: const Text('Cancel'),
         ),
         ElevatedButton(
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
           onPressed: () async {
-            await ref.read(requestedBooksListProvider.notifier).removeRequest(bookInfo);
+            await ref
+                .read(requestedBooksListProvider.notifier)
+                .removeRequest(bookInfo);
             if (!context.mounted) return;
             Navigator.pop(context);
             SnackBarForAll.showSuccess(context, 'Succesfully deleted');
             clearNavigateToHome(AddBooks(reBookDetails: bookInfo), context);
           },
-          child: Text('Ok', style: Theme.of(context).textTheme.bodyLarge),
-        )
+          child: const Text('Ok'),
+        ),
       ],
     );
   }

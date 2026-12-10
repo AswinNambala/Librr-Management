@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:librrr_management/core/helpers/appbar_for_all.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/data/models/books/books%20_class.dart';
 import 'package:librrr_management/features/books/providers/book_providers.dart';
 import 'package:librrr_management/features/books/widgets/profile_history_section.dart';
@@ -37,109 +39,89 @@ class _BooksProfileScreenState extends ConsumerState<BooksProfileScreen>
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final bookHistory =
         ref.watch(bookHistoryProvider(widget.bookInfo.bookShelf));
     final booksBorrowed =
         ref.watch(borrowedBooksForBookProvider(widget.bookInfo.bookShelf));
+    final booksInHand = booksBorrowed.asData?.value ?? const [];
+
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: c.background,
+      appBar: AppBarForAll(
+        appBarTitle: 'Book Profile',
+        navToBorrow: false,
+        actions: [
+          BookPofileOptionsMenu(
+            bookData: widget.bookInfo,
+            index: widget.index,
+            booksInHand: booksInHand,
+          ),
+        ],
+      ),
       bottomNavigationBar: BottomNavBar(
         currentIndex: 1,
         onTap: (index) {
           clearNavigateToHome(const DashboardScreen(), context);
         },
       ),
+      floatingActionButton: widget.bookInfo.numberOfBooks != "0"
+          ? FloatingActionButton.extended(
+              onPressed: () {
+                navigateTo(
+                  AddBorrowedBooks(
+                    bookName: widget.bookInfo.booksName,
+                    bookId: widget.bookInfo.bookShelf,
+                    bookLang: widget.bookInfo.language,
+                  ),
+                  context,
+                );
+              },
+              backgroundColor: c.primary,
+              foregroundColor: c.onPrimary,
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999),
+              ),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(
+                'Borrow Book',
+                style: Theme.of(context)
+                    .textTheme
+                    .labelLarge
+                    ?.copyWith(color: c.onPrimary),
+              ),
+            )
+          : null,
       body: LayoutBuilder(
         builder: (context, constraints) {
           final bool isWeb = constraints.maxWidth > 600;
-          return Container(
-            decoration: BoxDecoration(
-                gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                  Theme.of(context).colorScheme.surface
-                ])),
-            padding: const EdgeInsets.all(20),
-            child: Stack(
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Column(
               children: [
-                Column(
-                  children: [
-                    const SizedBox(height: 30),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        IconButton(
-                            onPressed: () => Navigator.pop(context),
-                            icon: const Icon(Icons.arrow_back,
-                                size: 30, color: Colors.white)),
-                        BookPofileOptionsMenu(
-                          bookData: widget.bookInfo,
-                          index: widget.index,
-                          booksInHand: booksBorrowed.asData?.value ?? const [],
-                        )
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    BooksProfileSection(
-                      bookInfo: widget.bookInfo,
-                      isWeb: isWeb,
-                      index: widget.index,
-                      booksInHand: booksBorrowed.asData?.value ?? const [],
-                    ),
-                    const SizedBox(height: 30),
-                    BooksProfileTabBar(tabControl: tabBarController),
-                    Expanded(
-                        child:
-                            TabBarView(controller: tabBarController, children: [
-                      ProfileHistorySection(
-                          bookHistory: bookHistory.asData?.value ?? const []),
-                      ProfileBorrowedSection(
-                          borrowedMemebers:
-                              booksBorrowed.asData?.value ?? const []),
-                    ])),
-                  ],
+                BooksProfileSection(
+                  bookInfo: widget.bookInfo,
+                  isWeb: isWeb,
+                  index: widget.index,
+                  booksInHand: booksInHand,
                 ),
-                if (widget.bookInfo.numberOfBooks != "0")
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: GestureDetector(
-                      onTap: () {
-                        navigateTo(
-                            AddBorrowedBooks(
-                              bookName: widget.bookInfo.booksName,
-                              bookId: widget.bookInfo.bookShelf,
-                              bookLang: widget.bookInfo.language,
-                            ),
-                            context);
-                      },
-                      child: Container(
-                        width: 140,
-                        height: 50,
-                        decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.secondary,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.white.withValues(alpha: 0.4),
-                                spreadRadius: 2,
-                                blurRadius: 5,
-                              )
-                            ],
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.add,
-                                size: 20, color: Colors.white),
-                            Text('Borrow Book',
-                                style: Theme.of(context).textTheme.bodyLarge)
-                          ],
-                        ),
+                const SizedBox(height: 18),
+                BooksProfileTabBar(tabControl: tabBarController),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: TabBarView(
+                    controller: tabBarController,
+                    children: [
+                      ProfileHistorySection(
+                        bookHistory: bookHistory.asData?.value ?? const [],
                       ),
-                    ),
+                      ProfileBorrowedSection(
+                        borrowedMemebers: booksInHand,
+                      ),
+                    ],
                   ),
+                ),
               ],
             ),
           );

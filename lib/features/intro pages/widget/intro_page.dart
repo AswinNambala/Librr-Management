@@ -1,6 +1,6 @@
 import 'dart:developer';
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/features/dash%20board/pages/src_home_page.dart';
 import 'package:librrr_management/core/const_value.dart';
 import 'package:librrr_management/core/helpers/about_test_style.dart';
@@ -28,144 +28,122 @@ class IntroScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Scaffold(
-        backgroundColor: Colors.black26,
-        body: Stack(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                    Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                    Theme.of(context).colorScheme.surface
-                  ])),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  bool isWeb = constraints.maxWidth > 600;
-
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 25),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            height: isWeb ? 140 : 100,
-                            width: isWeb ? 140 : 100,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withValues(alpha: 0.2),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 10,
-                                  offset: Offset(0, 5),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Icon(
-                                icon,
-                                size: isWeb ? 80 : 60,
-                                color: Theme.of(context).colorScheme.secondary,
-                              ),
-                            ),
+      backgroundColor: c.background,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final bool isWeb = constraints.maxWidth > 600;
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  child: Column(
+                    children: [
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () {
+                            resistingIntro(context);
+                            clearNavigateToHome(
+                                const DashboardScreen(), context);
+                          },
+                          child: Text(
+                            skipButton ?? 'Skip',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(color: c.onSurfaceVariant),
                           ),
-                          const SizedBox(height: 40),
-                          Text(
-                            headText,
-                            style: Theme.of(context).textTheme.headlineMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            text,
-                            style: Theme.of(context).textTheme.bodyMedium,
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 120),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(4, (index) {
-                              bool isActive = index == highlightedDotIndex;
-                              return AnimatedContainer(
-                                duration: const Duration(milliseconds: 300),
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 8),
-                                height: 15,
-                                width: isActive ? 30 : 15,
-                                decoration: BoxDecoration(
-                                  color: isActive
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Theme.of(context).colorScheme.surface,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              );
-                            }),
-                          ),
-                          const SizedBox(height: 30),
-                          ElevatedButton(
-                            onPressed: onNext,
-                            style: ElevatedButton.styleFrom(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: isWeb ? 80 : 40,
-                                  vertical: isWeb ? 14 : 7),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              backgroundColor: Colors.transparent,
-                              shadowColor: Colors.transparent,
-                            ).copyWith(
-                              // ignore: deprecated_member_use
-                              backgroundColor: MaterialStateProperty.all<Color>(
-                                Colors.black,
-                              ),
-                            ),
-                            child: Ink(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.secondary,
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              child: Container(
-                                constraints: const BoxConstraints(
-                                    minWidth: 150, minHeight: 45),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  buttonText,
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  );
-                },
+                      const Spacer(),
+                      Container(
+                        height: isWeb ? 196 : 176,
+                        width: isWeb ? 196 : 176,
+                        decoration: BoxDecoration(
+                          color: c.primaryContainer,
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(
+                            color: c.outlineVariant,
+                            width: 1,
+                          ),
+                        ),
+                        child: Center(
+                          child: Icon(
+                            icon,
+                            size: isWeb ? 84 : 72,
+                            color: c.onPrimaryContainer,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 36),
+                      Text(
+                        headText,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        text,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: c.onSurfaceVariant,
+                              height: 1.5,
+                            ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const Spacer(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(4, (index) {
+                          final bool isActive = index == highlightedDotIndex;
+                          return AnimatedContainer(
+                            duration: const Duration(milliseconds: 240),
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            height: 8,
+                            width: isActive ? 28 : 8,
+                            decoration: BoxDecoration(
+                              color: isActive ? c.primary : c.outlineVariant,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          );
+                        }),
+                      ),
+                      const SizedBox(height: 28),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: ElevatedButton(
+                          onPressed: onNext,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: c.primary,
+                            foregroundColor: c.onPrimary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          ),
+                          child: Text(
+                            buttonText,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(color: c.onPrimary),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            Positioned(
-                right: 20,
-                top: 50,
-                child: TextButton(
-                    onPressed: () {
-                      resistingIntro(context);
-                      clearNavigateToHome(const DashboardScreen(), context);
-                    },
-                    child: AboutTestStyle(
-                      text: 'Skip',
-                      styleText: Theme.of(context).textTheme.titleLarge,
-                    ))),
-          ],
-        ));
+            );
+          },
+        ),
+      ),
+    );
   }
 }
 

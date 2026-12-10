@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/data/models/books/books%20_class.dart';
 import 'package:librrr_management/data/models/borrowed_books/borrowed_book_class.dart';
 import 'package:librrr_management/data/models/members/members_class.dart';
@@ -27,18 +28,26 @@ class BookOptionsMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.appColors;
     return PopupMenuButton<String>(
-      iconColor: Colors.white,
+      icon: Icon(Icons.more_vert_rounded, color: c.onSurfaceVariant),
       onSelected: (value) async {
         if (value == 'Open') {
-          navigateTo(BooksProfileScreen(bookInfo: bookData, index: index), context);
+          navigateTo(
+              BooksProfileScreen(bookInfo: bookData, index: index), context);
         } else if (value == 'Edit') {
           navigateTo(EditBooks(editBookInfo: bookData), context);
         }
       },
-      itemBuilder: (context) => const [
-        PopupMenuItem(value: 'Open', child: Text('Open', style: TextStyle(color: Colors.white))),
-        PopupMenuItem(value: 'Edit', child: Text('Edit', style: TextStyle(color: Colors.white))),
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 'Open',
+          child: Text('Open', style: TextStyle(color: c.onSurface)),
+        ),
+        PopupMenuItem(
+          value: 'Edit',
+          child: Text('Edit', style: TextStyle(color: c.onSurface)),
+        ),
       ],
     );
   }
@@ -59,8 +68,9 @@ class BookPofileOptionsMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.appColors;
     return PopupMenuButton<String>(
-      iconColor: Colors.white,
+      icon: Icon(Icons.more_vert_rounded, color: c.onSurface),
       onSelected: (value) async {
         if (value == 'Edit') {
           navigateTo(EditBooks(editBookInfo: bookData), context);
@@ -71,10 +81,12 @@ class BookPofileOptionsMenu extends ConsumerWidget {
               title: const Text('Confirm Delete'),
               content: const Text('Are you sure you want to delete?'),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+                TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: const Text('Cancel')),
                 TextButton(
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Delete', style: TextStyle(color: Colors.red)),
+                  child: Text('Delete', style: TextStyle(color: c.error)),
                 ),
               ],
             ),
@@ -93,9 +105,15 @@ class BookPofileOptionsMenu extends ConsumerWidget {
           }
         }
       },
-      itemBuilder: (context) => const [
-        PopupMenuItem(value: 'Edit', child: Text('Edit', style: TextStyle(color: Colors.white))),
-        PopupMenuItem(value: 'Delete', child: Text('Delete', style: TextStyle(color: Colors.white))),
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 'Edit',
+          child: Text('Edit', style: TextStyle(color: c.onSurface)),
+        ),
+        PopupMenuItem(
+          value: 'Delete',
+          child: Text('Delete', style: TextStyle(color: c.error)),
+        ),
       ],
     );
   }
@@ -117,10 +135,12 @@ class BorrowedBookOptionsMenu extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<BorrowedBookOptionsMenu> createState() => _BorrowedBookOptionsMenuState();
+  ConsumerState<BorrowedBookOptionsMenu> createState() =>
+      _BorrowedBookOptionsMenuState();
 }
 
-class _BorrowedBookOptionsMenuState extends ConsumerState<BorrowedBookOptionsMenu> {
+class _BorrowedBookOptionsMenuState
+    extends ConsumerState<BorrowedBookOptionsMenu> {
   late int daysBalance;
 
   @override
@@ -138,15 +158,18 @@ class _BorrowedBookOptionsMenuState extends ConsumerState<BorrowedBookOptionsMen
   }
 
   Future<void> _onBookReturned() async {
+    final c = context.appColors;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Confirm Return'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Returned', style: TextStyle(color: Colors.red)),
+            child: Text('Returned', style: TextStyle(color: c.error)),
           ),
         ],
       ),
@@ -154,7 +177,9 @@ class _BorrowedBookOptionsMenuState extends ConsumerState<BorrowedBookOptionsMen
     if (confirm != true) return;
 
     final finishedRepo = ref.read(finishedBooksRepositoryProvider);
-    await ref.read(borrowedBooksListProvider.notifier).markBookReturned(widget.borrowedBookData, finishedRepo);
+    await ref
+        .read(borrowedBooksListProvider.notifier)
+        .markBookReturned(widget.borrowedBookData, finishedRepo);
 
     if (!mounted) return;
     if (widget.closeParentSheetOnReturn) Navigator.pop(context);
@@ -165,22 +190,34 @@ class _BorrowedBookOptionsMenuState extends ConsumerState<BorrowedBookOptionsMen
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final bool isLate = daysBalance <= 0;
     return PopupMenuButton<String>(
-      iconColor: Colors.white,
+      icon: Icon(Icons.more_vert_rounded, color: c.onSurfaceVariant),
       onSelected: (value) async {
         if (value == 'Late Return') {
-          navigateTo(LateEntryBooks(borrowedBookDetails: widget.borrowedBookData), context);
+          navigateTo(
+              LateEntryBooks(borrowedBookDetails: widget.borrowedBookData),
+              context);
         } else if (value == 'Book Returned') {
           await _onBookReturned();
         }
       },
       itemBuilder: (context) => [
-        const PopupMenuItem(value: 'Open', child: Text('Open', style: TextStyle(color: Colors.white))),
+        PopupMenuItem(
+          value: 'Open',
+          child: Text('Open', style: TextStyle(color: c.onSurface)),
+        ),
         if (isLate)
-          const PopupMenuItem(value: 'Late Return', child: Text('Late Return', style: TextStyle(color: Colors.white))),
+          PopupMenuItem(
+            value: 'Late Return',
+            child: Text('Late Return', style: TextStyle(color: c.error)),
+          ),
         if (!isLate)
-          const PopupMenuItem(value: 'Book Returned', child: Text('Book Returned', style: TextStyle(color: Colors.white))),
+          PopupMenuItem(
+            value: 'Book Returned',
+            child: Text('Book Returned', style: TextStyle(color: c.success)),
+          ),
       ],
     );
   }
@@ -191,22 +228,32 @@ class MemberOptionsMenus extends StatelessWidget {
   final MemberClass account;
   final int index;
 
-  const MemberOptionsMenus({super.key, required this.account, required this.index});
+  const MemberOptionsMenus(
+      {super.key, required this.account, required this.index});
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return PopupMenuButton<String>(
-      iconColor: Colors.white,
+      icon: Icon(Icons.more_vert_rounded, color: c.onSurfaceVariant),
       onSelected: (value) async {
         if (value == 'Open') {
-          navigateTo(MemebersProfileScreen(memberDetails: account, membersKey: index), context);
+          navigateTo(
+              MemebersProfileScreen(memberDetails: account, membersKey: index),
+              context);
         } else if (value == 'Edit') {
           navigateTo(EditMemberScreen(memberEditDetails: account), context);
         }
       },
-      itemBuilder: (context) => const [
-        PopupMenuItem(value: 'Open', child: Text('Open', style: TextStyle(color: Colors.white))),
-        PopupMenuItem(value: 'Edit', child: Text('Edit', style: TextStyle(color: Colors.white))),
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 'Open',
+          child: Text('Open', style: TextStyle(color: c.onSurface)),
+        ),
+        PopupMenuItem(
+          value: 'Edit',
+          child: Text('Edit', style: TextStyle(color: c.onSurface)),
+        ),
       ],
     );
   }
@@ -227,8 +274,9 @@ class MemberProfileOptionMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.appColors;
     return PopupMenuButton<String>(
-      iconColor: Colors.white,
+      icon: Icon(Icons.more_vert_rounded, color: c.onSurface),
       onSelected: (value) async {
         if (value == 'Edit') {
           navigateTo(EditMemberScreen(memberEditDetails: account), context);
@@ -237,12 +285,15 @@ class MemberProfileOptionMenu extends ConsumerWidget {
             context: context,
             builder: (context) => AlertDialog(
               title: const Text('Confirm Delete'),
-              content: Text('Are you sure you want to delete ${account.mFirstName}?'),
+              content: Text(
+                  'Are you sure you want to delete ${account.mFirstName}?'),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+                TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: const Text('Cancel')),
                 TextButton(
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Delete', style: TextStyle(color: Colors.red)),
+                  child: Text('Delete', style: TextStyle(color: c.error)),
                 ),
               ],
             ),
@@ -254,15 +305,22 @@ class MemberProfileOptionMenu extends ConsumerWidget {
           if (booksInHand.isEmpty) {
             await ref.read(membersListProvider.notifier).deleteMember(account);
             if (!context.mounted) return;
-            SnackBarForAll.showSuccess(context, '${account.mFirstName} has been deleted.');
+            SnackBarForAll.showSuccess(
+                context, '${account.mFirstName} has been deleted.');
           } else {
             errorForBooksInHands(context);
           }
         }
       },
-      itemBuilder: (context) => const [
-        PopupMenuItem(value: 'Edit', child: Text('Edit', style: TextStyle(color: Colors.white))),
-        PopupMenuItem(value: 'Delete', child: Text('Delete', style: TextStyle(color: Colors.white))),
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 'Edit',
+          child: Text('Edit', style: TextStyle(color: c.onSurface)),
+        ),
+        PopupMenuItem(
+          value: 'Delete',
+          child: Text('Delete', style: TextStyle(color: c.error)),
+        ),
       ],
     );
   }
@@ -270,17 +328,19 @@ class MemberProfileOptionMenu extends ConsumerWidget {
 
 Future<void> errorForBooksInHands(BuildContext context) {
   return showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-            title: Text('Alert', style: Theme.of(context).textTheme.titleLarge),
-            content: Text(
-              'You haven\'t returned borrowed books',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text('Ok', style: Theme.of(context).textTheme.bodyMedium))
-            ],
-          ));
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text('Alert', style: Theme.of(context).textTheme.titleLarge),
+      content: Text(
+        'You haven\'t returned borrowed books',
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Ok'),
+        ),
+      ],
+    ),
+  );
 }

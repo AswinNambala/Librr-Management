@@ -1,6 +1,7 @@
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/data/models/books/books%20_class.dart';
 import 'package:librrr_management/data/models/requested_books/request_book_class.dart';
 import 'package:librrr_management/features/books/controllers/books_utils.dart';
@@ -93,189 +94,208 @@ class _AddBooksState extends ConsumerState<AddBooks> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Scaffold(
+      backgroundColor: c.background,
       appBar: const AppBarForAll(
-        appBarTitle: 'Add Books Details',
+        appBarTitle: 'Add Book Details',
         navToBorrow: false,
       ),
       body: LayoutBuilder(builder: (context, constraints) {
-        bool isWeb = constraints.maxWidth > 700;
         return SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(15),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  Container(
-                    width: 150,
-                    height: 150,
-                    decoration: BoxDecoration(
-                        color: Colors.black,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white)),
-                    child: GestureDetector(
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    GestureDetector(
                       onTap: () =>
                           BooksUtils.addBookPickBookImage(context, (bytes) {
                         setState(() {
                           bookImageFile = bytes;
                         });
                       }),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          bookImageFile == null
-                              ? Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.add_photo_alternate_outlined,
-                                      size: 50,
-                                      color: Theme.of(context).iconTheme.color,
+                      child: Container(
+                        width: 148,
+                        height: 148,
+                        decoration: BoxDecoration(
+                          color: c.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: c.outlineVariant,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: bookImageFile == null
+                            ? Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: c.primaryContainer,
+                                      shape: BoxShape.circle,
                                     ),
-                                    const SizedBox(height: 5),
-                                    Text(
-                                      'Add Photo',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium,
-                                    )
-                                  ],
-                                )
-                              : ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Image.memory(
-                                    bookImageFile!,
-                                    fit: BoxFit.cover,
-                                    width: 150,
-                                    height: 150,
+                                    child: Icon(
+                                      Icons.add_photo_alternate_outlined,
+                                      size: 22,
+                                      color: c.onPrimaryContainer,
+                                    ),
                                   ),
-                                )
-                        ],
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Add Photo',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge
+                                        ?.copyWith(color: c.onSurfaceVariant),
+                                  ),
+                                ],
+                              )
+                            : ClipRRect(
+                                borderRadius: BorderRadius.circular(15),
+                                child: Image.memory(
+                                  bookImageFile!,
+                                  fit: BoxFit.cover,
+                                  width: 148,
+                                  height: 148,
+                                ),
+                              ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  AllTextFormField(
-                    controller: bName,
-                    hint: 'Book Name',
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Field is empty';
-                      } else if (value.length < 3) {
-                        return 'minimum of 3 letter is neccesary';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    controller: bAuthorName,
-                    hint: 'Author Name',
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Field is empty';
-                      } else if (value.length < 3) {
-                        return 'minimum of 3 letter is neccesary';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    controller: bLanguage,
-                    hint: 'Language',
-                    readOnly: true,
-                    onTap: () => addBookSelectLanguage(context, (language) {
-                      setState(() {
-                        bLanguage.text = language;
-                      });
-                    }),
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    controller: bNumberOfBooks,
-                    hint: 'No.of Books',
-                    keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Field is empty';
-                      } else if (int.tryParse(value) == null) {
-                        return 'Only numbers are accepted';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    controller: bGenere,
-                    readOnly: true,
-                    hint: 'Books Genere',
-                    onTap: () => addBookSelectGenre(context, (genre) {
-                      setState(() {
-                        bGenere.text = genre;
-                      });
-                    }),
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    controller: bPrice,
-                    hint: 'Book Price',
-                    keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Field is empty';
-                      } else if (int.tryParse(value) == null) {
-                        return 'Only numbers are accepted';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    hint: 'Book Id',
-                    controller: bBooksId,
-                    onTap: () => BooksUtils.addBookIdGenerate(context, (id) {
-                      setState(() {
-                        bBooksId.text = id;
-                      });
-                    }),
-                    readOnly: true,
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                              fixedSize: isWeb
-                                  ? const Size(400, 50)
-                                  : const Size(140, 30),
-                              backgroundColor:
-                                  Colors.black.withValues(alpha: 0.8)),
-                          onPressed: () => Navigator.pop(context),
-                          child: Text(
-                            'Cancel',
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall!
-                                .copyWith(color: Colors.red),
-                          )),
-                      ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            fixedSize: isWeb
-                                ? const Size(400, 50)
-                                : const Size(140, 30),
-                            backgroundColor: Colors.red.withValues(alpha: 0.8),
+                    const SizedBox(height: 24),
+                    AllTextFormField(
+                      controller: bName,
+                      label: 'Book Name',
+                      hint: 'Enter book name',
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Field is empty';
+                        } else if (value.length < 3) {
+                          return 'minimum of 3 letter is neccesary';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    AllTextFormField(
+                      controller: bAuthorName,
+                      label: 'Author Name',
+                      hint: 'Enter author name',
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Field is empty';
+                        } else if (value.length < 3) {
+                          return 'minimum of 3 letter is neccesary';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    AllTextFormField(
+                      controller: bLanguage,
+                      label: 'Language',
+                      hint: 'Select language',
+                      readOnly: true,
+                      onTap: () => addBookSelectLanguage(context, (language) {
+                        setState(() {
+                          bLanguage.text = language;
+                        });
+                      }),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AllTextFormField(
+                            controller: bNumberOfBooks,
+                            label: 'No. of Books',
+                            hint: 'Stock count',
+                            keyboardType: TextInputType.number,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Field is empty';
+                              } else if (int.tryParse(value) == null) {
+                                return 'Only numbers are accepted';
+                              }
+                              return null;
+                            },
                           ),
-                          onPressed: _onSave,
-                          child: const Text(
-                            'Save',
-                            style: TextStyle(fontSize: 24, color: Colors.white),
-                          )),
-                    ],
-                  )
-                ],
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: AllTextFormField(
+                            controller: bPrice,
+                            label: 'Book Price (₹)',
+                            hint: 'Enter price',
+                            keyboardType: TextInputType.number,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Field is empty';
+                              } else if (int.tryParse(value) == null) {
+                                return 'Only numbers are accepted';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    AllTextFormField(
+                      controller: bGenere,
+                      label: 'Book Genre',
+                      readOnly: true,
+                      hint: 'Select genre',
+                      onTap: () => addBookSelectGenre(context, (genre) {
+                        setState(() {
+                          bGenere.text = genre;
+                        });
+                      }),
+                    ),
+                    const SizedBox(height: 14),
+                    AllTextFormField(
+                      label: 'Book ID',
+                      hint: 'Tap to generate Book ID',
+                      controller: bBooksId,
+                      isMono: true,
+                      suffixIcon: Icon(
+                        Icons.auto_awesome_outlined,
+                        color: c.primary,
+                        size: 20,
+                      ),
+                      onTap: () => BooksUtils.addBookIdGenerate(context, (id) {
+                        setState(() {
+                          bBooksId.text = id;
+                        });
+                      }),
+                      readOnly: true,
+                    ),
+                    const SizedBox(height: 28),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Cancel'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: _onSave,
+                            child: const Text('Save'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
               ),
             ),
           ),

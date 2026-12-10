@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/adapters.dart';
 import 'package:intl/intl.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/features/notifications/controllers/notifications_utils.dart';
 import 'package:librrr_management/data/models/books/books%20_class.dart';
 import 'package:librrr_management/data/models/borrowed_books/borrowed_book_class.dart';
@@ -36,8 +37,6 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
   String requestBook = '0';
   final notiBox = Hive.box<NotificationClass>('notifications');
 
-  // Keep references to the SAME listenable instances so removeListener
-  // in dispose() actually detaches the right callback.
   late final ValueListenable<Box<BooksClass>> _booksListenable;
   late final ValueListenable<Box<BorrowedBookClass>> _borrowedListenable;
   late final ValueListenable<Box<MemberClass>> _membersListenable;
@@ -49,9 +48,11 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     loadValues();
 
     _booksListenable = Hive.box<BooksClass>('booksDetials').listenable();
-    _borrowedListenable = Hive.box<BorrowedBookClass>('borrowedBooks').listenable();
+    _borrowedListenable =
+        Hive.box<BorrowedBookClass>('borrowedBooks').listenable();
     _membersListenable = Hive.box<MemberClass>('members').listenable();
-    _requestListenable = Hive.box<RequestBookClass>('requestedBooks').listenable();
+    _requestListenable =
+        Hive.box<RequestBookClass>('requestedBooks').listenable();
 
     _booksListenable.addListener(loadValues);
     _borrowedListenable.addListener(loadValues);
@@ -75,7 +76,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
       (sum, element) => sum + (int.tryParse(element.numberOfBooks) ?? 0),
     );
 
-    if (!mounted) return; // guard against post-dispose setState
+    if (!mounted) return;
     setState(() {
       totalBook = bookLength.toString();
       availableBook = borrowedBookCount == 0
@@ -88,137 +89,192 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Scaffold(
       key: scaffoldKey,
+      backgroundColor: c.background,
       appBar: MobileAppBar(scaffoldKey: scaffoldKey),
       drawer: mobileScreenDrawer(context),
       body: SingleChildScrollView(
-        child: Container(
-          padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-              gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                Theme.of(context).colorScheme.surface,
-              ])),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Welcome Back, Admin',
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineMedium
-                          ?.copyWith(fontWeight: FontWeight.bold),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Welcome Back, Admin',
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        DateFormat('EEEE, MMMM d, y').format(DateTime.now()),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: c.surfaceContainerHigh,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: c.outlineVariant),
+                      ),
+                      child: IconButton(
+                        onPressed: () =>
+                            navigateTo(const NotificationScreen(), context),
+                        icon: Icon(
+                          notiBox.isNotEmpty
+                              ? Icons.notifications_outlined
+                              : Icons.notifications_off_outlined,
+                          color: c.onSurface,
+                          size: 22,
+                        ),
+                      ),
                     ),
+                    if (notiBox.isNotEmpty)
+                      Positioned(
+                        top: 8,
+                        right: 10,
+                        child: Container(
+                          width: 9,
+                          height: 9,
+                          decoration: BoxDecoration(
+                            color: c.secondary,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: c.surfaceContainerHigh,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Library Overview',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: DashBoardContainer(
+                    icon: Icons.menu_book_rounded,
+                    subHead: 'Total Books',
+                    boxColor: c.onPrimaryContainer,
+                    iconBgColor: c.primaryContainer,
+                    count: totalBook,
                   ),
-                  IconButton(
-                      onPressed: () => navigateTo(const NotificationScreen(), context),
-                      icon: notiBox.isNotEmpty
-                          ? const Icon(Icons.notifications, color: Colors.yellow, size: 30)
-                          : const Icon(Icons.notifications_off, color: Colors.yellow, size: 30))
-                ],
-              ),
-              Text(
-                DateFormat('EEEE, MMMM d, y').format(DateTime.now()),
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 8),
-              // FIX: Expanded on each container so the pair always fits
-              // the available width instead of overflowing on narrow phones.
-              Row(
-                children: [
-                  Expanded(
-                    child: DashBoardContainer(
-                        icon: Icons.book,
-                        subHead: 'Total Books',
-                        boxColor: Colors.pink,
-                        count: totalBook),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: DashBoardContainer(
+                    icon: Icons.groups_rounded,
+                    subHead: 'Members',
+                    boxColor: c.onSecondaryContainer,
+                    iconBgColor: c.secondaryContainer,
+                    count: memberCount,
                   ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: DashBoardContainer(
-                        boxColor: Colors.blue,
-                        icon: Icons.groups,
-                        subHead: 'Members',
-                        count: memberCount),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: DashBoardContainer(
+                    icon: Icons.check_circle_outline_rounded,
+                    subHead: 'Available',
+                    boxColor: c.onSuccessContainer,
+                    iconBgColor: c.successContainer,
+                    count: availableBook,
                   ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: DashBoardContainer(
-                        boxColor: Colors.green,
-                        icon: Icons.menu_book_rounded,
-                        subHead: 'Available',
-                        count: availableBook),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: DashBoardContainer(
+                    icon: Icons.bookmark_add_outlined,
+                    subHead: 'Requests',
+                    boxColor: c.onWarningContainer,
+                    iconBgColor: c.warningContainer,
+                    count: requestBook,
                   ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: DashBoardContainer(
-                        boxColor: Colors.orange,
-                        icon: Icons.book_sharp,
-                        subHead: 'Requests',
-                        count: requestBook),
+                ),
+              ],
+            ),
+            const SizedBox(height: 28),
+            Text(
+              'Quick Access',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: QuickContainer(
+                    boxColor: c.onSecondaryContainer,
+                    iconBgColor: c.secondaryContainer,
+                    icon: Icons.workspace_premium_outlined,
+                    subHead: 'Membership Plan',
+                    navigate: () => navigateTo(const MembershipPlan(), context),
                   ),
-                ],
-              ),
-              const SizedBox(height: 30),
-              Text('Quick Access', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: QuickContainer(
-                      boxColor: Colors.pink,
-                      icon: Icons.chrome_reader_mode_outlined,
-                      subHead: 'Membership Plan',
-                      navigate: () => navigateTo(const MembershipPlan(), context),
-                    ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: QuickContainer(
+                    boxColor: c.onPrimaryContainer,
+                    iconBgColor: c.primaryContainer,
+                    icon: Icons.library_books_outlined,
+                    subHead: 'Books List',
+                    navigate: () => navigateTo(const ListOfBooks(), context),
                   ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: QuickContainer(
-                        boxColor: Colors.blue,
-                        icon: Icons.menu_book_sharp,
-                        subHead: 'Books List',
-                        navigate: () => navigateTo(const ListOfBooks(), context)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: QuickContainer(
+                    boxColor: c.onSuccessContainer,
+                    iconBgColor: c.successContainer,
+                    icon: Icons.post_add_rounded,
+                    subHead: 'Request Book',
+                    navigate: () =>
+                        navigateTo(const RequestBookScreen(), context),
                   ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: QuickContainer(
-                      boxColor: Colors.green,
-                      icon: Icons.content_paste_go_rounded,
-                      subHead: 'Request Book',
-                      navigate: () => navigateTo(const RequestBookScreen(), context),
-                    ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: QuickContainer(
+                    boxColor: c.onWarningContainer,
+                    iconBgColor: c.warningContainer,
+                    icon: Icons.assignment_returned_outlined,
+                    subHead: 'Borrowed Books List',
+                    navigate: () =>
+                        navigateTo(const BorrowedBooksList(), context),
                   ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: QuickContainer(
-                      boxColor: Colors.orange,
-                      icon: Icons.local_library_rounded,
-                      subHead: 'Borrowed Books List',
-                      navigate: () => navigateTo(const BorrowedBooksList(), context),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+          ],
         ),
       ),
       bottomNavigationBar: BottomNavBar(

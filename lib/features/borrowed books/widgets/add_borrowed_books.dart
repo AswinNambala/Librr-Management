@@ -1,5 +1,5 @@
 // add borrowed books page select expire date from date picker
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:librrr_management/core/const_value.dart';
 
@@ -15,16 +15,6 @@ void borrowedBookExpireDatePicker(
     initialDate: today,
     firstDate: today,
     lastDate: lastSelectable,
-    builder: (context, child) {
-      return Theme(
-          data: Theme.of(context).copyWith(
-              colorScheme: const ColorScheme.dark(
-                primary: Color(0xFF2C5364),
-              ),
-              textButtonTheme: TextButtonThemeData(
-                  style: TextButton.styleFrom(foregroundColor: Colors.white))),
-          child: child!);
-    },
   );
 
   if (pickedDate != null) {

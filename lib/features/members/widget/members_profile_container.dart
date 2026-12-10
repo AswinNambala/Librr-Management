@@ -1,146 +1,109 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/features/members/controllers/member_utils.dart';
 import 'package:librrr_management/data/models/borrowed_books/borrowed_book_class.dart';
 import 'package:librrr_management/data/models/finished_books/finished_book_class.dart';
 import 'package:librrr_management/data/models/members/members_class.dart';
 import 'package:librrr_management/core/helpers/menu_options.dart';
 
-// member profile count container
 class CountContainerMember extends StatelessWidget {
   final Color iconColor;
+  final Color? iconBgColor;
   final IconData icon;
   final String count;
   final String head;
-  const CountContainerMember(
-      {super.key,
-      required this.iconColor,
-      required this.icon,
-      required this.count,
-      required this.head});
+  const CountContainerMember({
+    super.key,
+    required this.iconColor,
+    this.iconBgColor,
+    required this.icon,
+    required this.count,
+    required this.head,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      height: 110,
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: Theme.of(context).colorScheme.surface,
-        boxShadow: const [
-          BoxShadow(
-              color: Colors.black26, offset: Offset(2, 6), blurRadius: 10),
-        ],
+        borderRadius: BorderRadius.circular(14),
+        color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+        border: Border.all(color: c.outlineVariant),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(icon, size: 25, color: iconColor),
-          const SizedBox(height: 5),
-          Text(count,
-              style: Theme.of(context).textTheme.bodyLarge,
-              textAlign: TextAlign.center),
-          const SizedBox(height: 3),
-          Text(head, style: Theme.of(context).textTheme.bodySmall),
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: iconBgColor ?? iconColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 18, color: iconColor),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            count,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            head,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
         ],
       ),
     );
   }
 }
 
-// members profile tab bar options
 class MemberProfileTabBar extends StatelessWidget {
   final TabController tabControl;
   const MemberProfileTabBar({super.key, required this.tabControl});
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Container(
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(10), topRight: Radius.circular(10))),
+        color: c.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c.outlineVariant),
+      ),
       child: TabBar(
-          controller: tabControl,
-          indicator: BoxDecoration(
-              color: Theme.of(context).colorScheme.secondary,
-              borderRadius: BorderRadius.circular(10)),
-          unselectedLabelColor: Theme.of(context).colorScheme.surface,
-          labelColor: Colors.white,
-          tabs: [
-            Tab(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.library_books_outlined,
-                    size: 15,
-                    color: Colors.white,
-                  ),
-                  const SizedBox(
-                    width: 5,
-                  ),
-                  Flexible(
-                    child: Text(
-                      'Current',
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                  )
-                ],
-              ),
-            ),
-            Tab(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.bookmark,
-                    size: 15,
-                    color: Colors.white,
-                  ),
-                  const SizedBox(
-                    width: 5,
-                  ),
-                  Flexible(
-                    child: Text(
-                      'History',
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                  )
-                ],
-              ),
-            ),
-            Tab(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.account_balance_wallet_rounded,
-                    size: 15,
-                    color: Colors.white,
-                  ),
-                  const SizedBox(
-                    width: 5,
-                  ),
-                  Flexible(
-                    child: Text(
-                      'Fine',
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                  )
-                ],
-              ),
-            )
-          ]),
+        controller: tabControl,
+        dividerColor: Colors.transparent,
+        indicatorSize: TabBarIndicatorSize.tab,
+        indicator: BoxDecoration(
+          color: c.primary,
+          borderRadius: BorderRadius.circular(9),
+        ),
+        labelColor: c.onPrimary,
+        unselectedLabelColor: c.onSurfaceVariant,
+        labelStyle: Theme.of(context).textTheme.labelLarge,
+        unselectedLabelStyle: Theme.of(context).textTheme.labelLarge,
+        tabs: const [
+          Tab(height: 38, text: 'Current'),
+          Tab(height: 38, text: 'History'),
+          Tab(height: 38, text: 'Fine'),
+        ],
+      ),
     );
   }
 }
 
-// members profile current books tab section
 class MembersProfileCurrentTab extends StatefulWidget {
   final List<BorrowedBookClass> currentBooks;
   const MembersProfileCurrentTab({super.key, required this.currentBooks});
@@ -153,84 +116,66 @@ class MembersProfileCurrentTab extends StatefulWidget {
 class _MembersProfileCurrentTabState extends State<MembersProfileCurrentTab> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.onTertiary,
-          borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(10),
-              bottomRight: Radius.circular(10))),
-      child: widget.currentBooks.isEmpty
-          ? Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Center(
-                  child: Column(
-                    children: [
-                      const Icon(
-                        Icons.library_books_outlined,
-                        size: 40,
-                        color: Colors.white,
-                      ),
-                      const SizedBox(
-                        height: 20,
-                      ),
-                      Text(
-                        'Currently No Borrowed Books',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        'This member has returned all books',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      )
-                    ],
-                  ),
-                )
-              ],
-            )
-          : ListView.builder(
-              itemCount: widget.currentBooks.length,
-              itemBuilder: (context, index) {
-                final books = widget.currentBooks[index];
-                return InkWell(
-                  onTap: () {
-                    MemberUtils.membersOpenBooksProfile(books.bookId, context);
-                  },
-                  child: Card(
-                    color: Theme.of(context).colorScheme.surface,
-                    elevation: 4,
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
-                      leading: const CircleAvatar(
-                        child: ClipRRect(
-                          child: Icon(Icons.book),
-                        ),
-                      ),
-                      title: Text(
-                        books.bookName,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                      subtitle: Text(
-                        books.bookId,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                  ),
-                );
-              }),
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (widget.currentBooks.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.library_books_outlined, size: 42, color: c.outline),
+            const SizedBox(height: 12),
+            Text('Currently No Borrowed Books',
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text('This member has returned all books',
+                style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 16),
+      itemCount: widget.currentBooks.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        final books = widget.currentBooks[index];
+        return Material(
+          color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: c.outlineVariant),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () =>
+                MemberUtils.membersOpenBooksProfile(books.bookId, context),
+            child: ListTile(
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              leading: Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: c.primaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(Icons.menu_book_rounded,
+                    color: c.onPrimaryContainer, size: 20),
+              ),
+              title: Text(books.bookName,
+                  style: Theme.of(context).textTheme.titleMedium),
+              subtitle: Text(books.bookId, style: context.monoStyle),
+              trailing: Text(books.returnDate,
+                  style: Theme.of(context).textTheme.bodySmall),
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
-// members profile history books tab section
 class MembersProfileHistoryTab extends StatefulWidget {
   final List<FinishedBookClass> finishedBooks;
   const MembersProfileHistoryTab({super.key, required this.finishedBooks});
@@ -243,96 +188,68 @@ class MembersProfileHistoryTab extends StatefulWidget {
 class _MembersProfileHistoryTabState extends State<MembersProfileHistoryTab> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.onTertiary,
-          borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(10),
-              bottomRight: Radius.circular(10))),
-      child: widget.finishedBooks.isEmpty
-          ? Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Center(
-                  child: Column(
-                    children: [
-                      const Icon(
-                        Icons.bookmark,
-                        size: 40,
-                        color: Colors.white,
-                      ),
-                      const SizedBox(
-                        height: 20,
-                      ),
-                      Text(
-                        'No Reading History',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Text(
-                        'This member hasn\'t completed any book borrowing yet',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      )
-                    ],
-                  ),
-                )
-              ],
-            )
-          : ListView.builder(
-              itemCount: widget.finishedBooks.length,
-              itemBuilder: (context, index) {
-                final books = widget.finishedBooks[index];
-                return InkWell(
-                  onTap: () {
-                    MemberUtils.membersOpenBooksProfile(books.bookId, context);
-                  },
-                  child: Card(
-                    color: Theme.of(context).colorScheme.surface,
-                    elevation: 4,
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
-                      leading: const CircleAvatar(
-                        child: ClipRRect(
-                          child: Icon(Icons.book),
-                        ),
-                      ),
-                      title: Text(
-                        books.bookName,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            books.memberName,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          const SizedBox(
-                            height: 4,
-                          ),
-                          Text(
-                            books.bookReturnedDate,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              }),
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (widget.finishedBooks.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.history_rounded, size: 42, color: c.outline),
+            const SizedBox(height: 12),
+            Text('No Reading History',
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              'This member hasn\'t completed any book borrowing yet',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 16),
+      itemCount: widget.finishedBooks.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        final books = widget.finishedBooks[index];
+        return Material(
+          color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: c.outlineVariant),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () =>
+                MemberUtils.membersOpenBooksProfile(books.bookId, context),
+            child: ListTile(
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              leading: Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: c.secondaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(Icons.menu_book_rounded,
+                    color: c.onSecondaryContainer, size: 20),
+              ),
+              title: Text(books.bookName,
+                  style: Theme.of(context).textTheme.titleMedium),
+              subtitle: Text(books.bookReturnedDate,
+                  style: Theme.of(context).textTheme.bodySmall),
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
-// members profile late fine books tab section
 class MembersProfileLateFinesTab extends StatefulWidget {
   final List<FinishedBookClass> fineBooks;
   const MembersProfileLateFinesTab({super.key, required this.fineBooks});
@@ -346,286 +263,248 @@ class _MembersProfileLateFinesTabState
     extends State<MembersProfileLateFinesTab> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.onTertiary,
-            borderRadius: const BorderRadius.only(
-                bottomLeft: Radius.circular(10),
-                bottomRight: Radius.circular(10))),
-        child: widget.fineBooks.isEmpty
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Center(
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.account_balance_wallet_rounded,
-                          size: 40,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(
-                          height: 20,
-                        ),
-                        Text(
-                          'No Fine',
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        Text(
-                          'This member has a clean record with no late fine',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        )
-                      ],
-                    ),
-                  )
-                ],
-              )
-            : ListView.builder(
-                itemCount: widget.fineBooks.length,
-                itemBuilder: (context, index) {
-                  final books = widget.fineBooks[index];
-                  return InkWell(
-                    onTap: () {
-                      MemberUtils.membersOpenBooksProfile(
-                          books.bookId, context);
-                    },
-                    child: Card(
-                      color: Theme.of(context).colorScheme.surface,
-                      elevation: 4,
-                      margin: const EdgeInsets.symmetric(vertical: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
-                        leading: const CircleAvatar(
-                          child: ClipRRect(
-                            child: Icon(Icons.book_sharp),
-                          ),
-                        ),
-                        title: Text(
-                          books.bookName,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
-                        subtitle: Text(
-                          books.memberName,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        trailing: Text(
-                          books.fineAmount,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ),
-                    ),
-                  );
-                }));
-  }
-}
-
-// member profile view member detials bottom sheet
-void memberProfileDetialsBottomSheet(BuildContext context, MemberClass member,
-    int keyIndex, String remianingDate, List<BorrowedBookClass> booksInHand) {
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(25.0)),
-    ),
-    backgroundColor: Theme.of(context).colorScheme.onTertiary,
-    builder: (context) {
-      return Padding(
-        padding: const EdgeInsets.all(20.0),
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (widget.fineBooks.isEmpty) {
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Center(
-              child: Container(
-                width: 60,
-                height: 6,
+            Icon(Icons.account_balance_wallet_outlined,
+                size: 42, color: c.outline),
+            const SizedBox(height: 12),
+            Text('No Fine', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              'This member has a clean record with no late fine',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 16),
+      itemCount: widget.fineBooks.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        final books = widget.fineBooks[index];
+        return Material(
+          color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: c.outlineVariant),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () =>
+                MemberUtils.membersOpenBooksProfile(books.bookId, context),
+            child: ListTile(
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              leading: Container(
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: c.errorContainer,
                   borderRadius: BorderRadius.circular(10),
                 ),
+                child: Icon(Icons.warning_amber_rounded,
+                    color: c.onErrorContainer, size: 20),
+              ),
+              title: Text(books.bookName,
+                  style: Theme.of(context).textTheme.titleMedium),
+              subtitle: Text(books.memberName,
+                  style: Theme.of(context).textTheme.bodySmall),
+              trailing: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: c.errorContainer,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '₹${books.fineAmount}',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: c.onErrorContainer,
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
               ),
             ),
-            const SizedBox(height: 20),
-            Text(
-              'Member Profile',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 30),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  height: 120,
-                  width: 100,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: Theme.of(context).colorScheme.surface,
+          ),
+        );
+      },
+    );
+  }
+}
+
+void memberProfileDetialsBottomSheet(BuildContext context, MemberClass member,
+    int keyIndex, String remianingDate, List<BorrowedBookClass> booksInHand) {
+  final c = context.appColors;
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: c.surfaceContainer,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (sheetContext) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: c.outlineVariant,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text('Member Profile',
+                  style: Theme.of(sheetContext).textTheme.headlineSmall),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 34,
+                    backgroundColor: c.primaryContainer,
+                    backgroundImage: member.profileImage != null
+                        ? MemoryImage(member.profileImage!)
+                        : null,
+                    child: member.profileImage == null
+                        ? Icon(Icons.person_outline_rounded,
+                            size: 32, color: c.onPrimaryContainer)
+                        : null,
                   ),
-                  child: member.profileImage != null
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.memory(
-                            member.profileImage!,
-                            fit: BoxFit.cover,
-                          ),
-                        )
-                      : Icon(
-                          Icons.person,
-                          size: 60,
-                          color: Theme.of(context).colorScheme.onTertiary,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${member.mFirstName} ${member.mLastName}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(sheetContext)
+                                    .textTheme
+                                    .titleLarge,
+                              ),
+                            ),
+                            MemberProfileOptionMenu(
+                              account: member,
+                              index: keyIndex,
+                              booksInHand: booksInHand,
+                            ),
+                          ],
                         ),
-                ),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            "${member.mFirstName} ${member.mLastName}",
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          MemberProfileOptionMenu(
-                            account: member,
-                            index: keyIndex,
-                            booksInHand: booksInHand,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        member.mMembersId,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                      const SizedBox(height: 10),
-                    ],
+                        Text(member.mMembersId, style: context.monoStyle),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 30),
-            const Divider(),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                "Phone Number",
-                style: Theme.of(context).textTheme.bodyLarge,
+                ],
               ),
-              trailing: Text(
-                member.mPhoneNumber,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                "Address",
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              trailing: Text(
-                member.mAddress,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                "Pincode",
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              trailing: Text(
-                member.mPincode,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                "Membership Plan",
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              trailing: Text(
-                member.mPlan,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                "Allowed Books",
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              trailing: Text(
-                "${member.mBooksPerMonth} per month",
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                "Remaining Days",
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              trailing: Text(
-                "$remianingDate days",
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
+              const SizedBox(height: 16),
+              const Divider(),
+              _MemberDetailRow(
+                  label: 'Phone Number', value: member.mPhoneNumber),
+              _MemberDetailRow(label: 'Address', value: member.mAddress),
+              _MemberDetailRow(label: 'Pincode', value: member.mPincode),
+              _MemberDetailRow(label: 'Membership Plan', value: member.mPlan),
+              _MemberDetailRow(
+                  label: 'Allowed Books',
+                  value: '${member.mBooksPerMonth} per month'),
+              _MemberDetailRow(
+                  label: 'Remaining Days', value: '$remianingDate days'),
+            ],
+          ),
         ),
       );
     },
   );
 }
 
-Widget buildPaymentOptionButton(BuildContext context, String label) {
-  return Container(
-    height: 40,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
-      color: Colors.black,
-      boxShadow: [
-        BoxShadow(
-          color: Colors.grey.withValues(alpha: 0.2),
-          spreadRadius: 2,
-          blurRadius: 5,
-        )
-      ],
-    ),
-    child: Center(
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.bodyLarge,
+class _MemberDetailRow extends StatelessWidget {
+  final String label;
+  final String value;
+  const _MemberDetailRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: c.onSurfaceVariant)),
+          const SizedBox(width: 16),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+Widget buildPaymentOptionButton(BuildContext context, String label,
+    {IconData? icon}) {
+  final c = context.appColors;
+  return Container(
+    height: 54,
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(14),
+      color: c.surfaceContainerLow,
+      border: Border.all(color: c.outlineVariant),
+    ),
+    child: Row(
+      children: [
+        if (icon != null) ...[
+          Icon(icon, color: c.primary, size: 22),
+          const SizedBox(width: 12),
+        ],
+        Expanded(
+          child: Text(label, style: Theme.of(context).textTheme.titleMedium),
+        ),
+        Icon(Icons.chevron_right_rounded, color: c.onSurfaceVariant),
+      ],
     ),
   );
 }
 
-// members profile page members profile details section
 class MemberProfileDetialsSection extends StatefulWidget {
   final bool isWeb;
   final MemberClass memberDetails;
   final int membersKey;
   final int? remainingDays;
   final List<BorrowedBookClass> booksInHand;
-  const MemberProfileDetialsSection(
-      {super.key,
-      required this.isWeb,
-      required this.memberDetails,
-      required this.membersKey,
-      required this.remainingDays,
-      required this.booksInHand});
+  const MemberProfileDetialsSection({
+    super.key,
+    required this.isWeb,
+    required this.memberDetails,
+    required this.membersKey,
+    required this.remainingDays,
+    required this.booksInHand,
+  });
 
   @override
   State<MemberProfileDetialsSection> createState() =>
@@ -636,152 +515,143 @@ class _MemberProfileDetialsSectionState
     extends State<MemberProfileDetialsSection> {
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Stack(
-          children: [
-            Row(
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bool isActive = (widget.remainingDays ?? -1) > 1;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: c.outlineVariant),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 36,
+            backgroundColor: c.primaryContainer,
+            backgroundImage: widget.memberDetails.profileImage != null
+                ? MemoryImage(widget.memberDetails.profileImage!)
+                : null,
+            child: widget.memberDetails.profileImage == null
+                ? Icon(Icons.person_outline_rounded,
+                    size: 34, color: c.onPrimaryContainer)
+                : null,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  height: 110,
-                  width: 110,
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withValues(alpha: 0.3),
-                          spreadRadius: 2,
-                          blurRadius: 5,
-                        )
-                      ],
-                      shape: BoxShape.circle),
-                  child: widget.memberDetails.profileImage == null
-                      ? Icon(
-                          Icons.person,
-                          size: widget.isWeb ? 100 : 60,
-                          color: Theme.of(context).colorScheme.primary,
-                        )
-                      : ClipRRect(
-                          borderRadius: BorderRadius.circular(80),
-                          child: Image.memory(
-                            widget.memberDetails.profileImage!,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${widget.memberDetails.mFirstName} ${widget.memberDetails.mLastName}',
+                        style: Theme.of(context).textTheme.titleLarge,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                    ),
+                    MemberProfileOptionMenu(
+                      account: widget.memberDetails,
+                      index: widget.membersKey,
+                      booksInHand: widget.booksInHand,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "${widget.memberDetails.mFirstName} ${widget.memberDetails.mLastName}",
-                        style: Theme.of(context).textTheme.titleMedium,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
+                Text(
+                  widget.memberDetails.mMembersId,
+                  style: context.monoStyle,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  widget.memberDetails.mPhoneNumber,
+                  style: Theme.of(context).textTheme.bodySmall,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color:
+                            isActive ? c.successContainer : c.errorContainer,
+                        borderRadius: BorderRadius.circular(999),
                       ),
-                      const SizedBox(
-                        height: 5,
-                      ),
-                      Text(
-                        widget.memberDetails.mMembersId,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
-                      ),
-                      const SizedBox(
-                        height: 5,
-                      ),
-                      Text(
-                        widget.memberDetails.mPhoneNumber,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
-                      ),
-                      const SizedBox(
-                        height: 5,
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Flexible(
-                            child: Container(
-                              height: 25,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
-                              decoration: BoxDecoration(
-                                color: (widget.remainingDays ?? -1) > 1
-                                    ? Colors.green
-                                    : Theme.of(context).colorScheme.primary,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  (widget.remainingDays ?? -1) > 1
-                                      ? 'Active'
-                                      : 'Expired',
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                ),
-                              ),
-                            ),
+                          Icon(
+                            isActive
+                                ? Icons.check_circle_outline_rounded
+                                : Icons.error_outline_rounded,
+                            size: 13,
+                            color: isActive
+                                ? c.onSuccessContainer
+                                : c.onErrorContainer,
                           ),
-                          const SizedBox(
-                            width: 5,
-                          ),
-                          Flexible(
-                            child: GestureDetector(
-                              onTap: () {
-                                memberProfileDetialsBottomSheet(
-                                    context,
-                                    widget.memberDetails,
-                                    widget.membersKey,
-                                    widget.remainingDays?.toString() ??
-                                        'Unknown',
-                                    widget.booksInHand);
-                              },
-                              child: Container(
-                                height: 28,
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 8),
-                                decoration: BoxDecoration(
-                                    color:
-                                        Theme.of(context).colorScheme.surface,
-                                    borderRadius: BorderRadius.circular(20)),
-                                child: Center(
-                                  child: Text(
-                                    'Details',
-                                    style:
-                                        Theme.of(context).textTheme.bodyMedium,
-                                    overflow: TextOverflow.ellipsis,
-                                    maxLines: 1,
-                                  ),
+                          const SizedBox(width: 4),
+                          Text(
+                            isActive ? 'Active' : 'Expired',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
+                                  color: isActive
+                                      ? c.onSuccessContainer
+                                      : c.onErrorContainer,
+                                  fontWeight: FontWeight.w600,
                                 ),
-                              ),
-                            ),
-                          )
+                          ),
                         ],
-                      )
-                    ],
-                  ),
+                      ),
+                    ),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: () {
+                        memberProfileDetialsBottomSheet(
+                          context,
+                          widget.memberDetails,
+                          widget.membersKey,
+                          widget.remainingDays?.toString() ?? 'Unknown',
+                          widget.booksInHand,
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: c.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: c.outlineVariant),
+                        ),
+                        child: Text(
+                          'Details',
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: c.onSurface,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-            Positioned(
-              top: -12,
-              right: -8,
-              child: MemberProfileOptionMenu(
-                account: widget.memberDetails,
-                index: widget.membersKey,
-                booksInHand: widget.booksInHand,
-              ),
-            ),
-          ],
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,7 +1,7 @@
 import 'dart:developer';
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive/hive.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/data/models/books/books%20_class.dart';
 import 'package:librrr_management/data/models/borrowed_books/borrowed_book_class.dart';
 import 'package:librrr_management/data/models/members/members_class.dart';
@@ -22,8 +22,6 @@ class WebDashboardScreen extends StatefulWidget {
 }
 
 class _WebDashboardScreenState extends State<WebDashboardScreen> {
- 
-
   int selectedIndex = 0;
   String? totalBook;
   String? memberCount;
@@ -43,14 +41,14 @@ class _WebDashboardScreenState extends State<WebDashboardScreen> {
     final int bookLength = bookBox.values.fold(
       0,
       (sum, element) {
-        return sum + int.parse(element.numberOfBooks);
+        return sum + (int.tryParse(element.numberOfBooks) ?? 0);
       },
     );
     setState(() {
       totalBook = bookLength.toString();
       availableBook = borrowedBook == 0
           ? bookLength.toString()
-          : (bookLength - borrowedBook).toString();
+          : (bookLength - borrowedBook).abs().toString();
       memberCount = memberBox.length.toString();
     });
     log('init of web src is completed');
@@ -58,89 +56,109 @@ class _WebDashboardScreenState extends State<WebDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Scaffold(
-     appBar: const WebAppbarSection(),
+      backgroundColor: c.background,
+      appBar: const WebAppbarSection(),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          bool isWide = constraints.maxWidth > 1000;
+          final bool isWide = constraints.maxWidth > 1000;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              WebMenuSection(size: isWide? 240 : 180),
+              WebMenuSection(size: isWide ? 240 : 200),
               Expanded(
                 child: SingleChildScrollView(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 30, vertical: 25),
+                      const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Dashboard',
-                        style: TextStyle(
-                            fontSize: 28, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 25),
-                      Wrap(
-                        spacing: 25,
-                        runSpacing: 25,
-                        children: [
-                          DashBoardContainer(
-                              boxColor: Colors.pink,
-                              icon: Icons.groups,
-                              subHead: 'Total',
-                              count: totalBook!),
-                          DashBoardContainer(
-                              boxColor: Theme.of(context).colorScheme.secondary,
-                              icon: Icons.groups,
-                              subHead: 'Members',
-                              count: memberCount!),
-                          DashBoardContainer(
-                              boxColor: Colors.green,
-                              icon: Icons.menu_book_rounded,
-                              subHead: 'Available',
-                              count: availableBook!),
-                          DashBoardContainer(
-                              boxColor: Colors.orange,
-                              icon: Icons.book_sharp,
-                              subHead: 'Requested \n Books',
-                              count: requestedBook!),
-                        ],
-                      ),
-                      const SizedBox(height: 50),
-                      const Text(
-                        'Quick Access',
-                        style: TextStyle(
-                            fontSize: 24, fontWeight: FontWeight.bold),
+                        style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 20),
-                      Wrap(
-                        spacing: 25,
-                        runSpacing: 25,
+                      GridView.count(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisCount: isWide ? 4 : 2,
+                        crossAxisSpacing: 16,
+                        mainAxisSpacing: 16,
+                        childAspectRatio: 1.35,
+                        children: [
+                          DashBoardContainer(
+                            boxColor: c.onPrimaryContainer,
+                            iconBgColor: c.primaryContainer,
+                            icon: Icons.menu_book_rounded,
+                            subHead: 'Total Books',
+                            count: totalBook ?? '0',
+                          ),
+                          DashBoardContainer(
+                            boxColor: c.onSecondaryContainer,
+                            iconBgColor: c.secondaryContainer,
+                            icon: Icons.groups_rounded,
+                            subHead: 'Members',
+                            count: memberCount ?? '0',
+                          ),
+                          DashBoardContainer(
+                            boxColor: c.onSuccessContainer,
+                            iconBgColor: c.successContainer,
+                            icon: Icons.check_circle_outline_rounded,
+                            subHead: 'Available',
+                            count: availableBook ?? '0',
+                          ),
+                          DashBoardContainer(
+                            boxColor: c.onWarningContainer,
+                            iconBgColor: c.warningContainer,
+                            icon: Icons.bookmark_add_outlined,
+                            subHead: 'Requested Books',
+                            count: requestedBook ?? '0',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 32),
+                      Text(
+                        'Quick Access',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 16),
+                      GridView.count(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisCount: isWide ? 4 : 2,
+                        crossAxisSpacing: 16,
+                        mainAxisSpacing: 16,
+                        childAspectRatio: 1.5,
                         children: [
                           QuickContainer(
-                            boxColor: Colors.pink,
-                            icon: Icons.chrome_reader_mode_outlined,
+                            boxColor: c.onSecondaryContainer,
+                            iconBgColor: c.secondaryContainer,
+                            icon: Icons.workspace_premium_outlined,
                             subHead: 'Membership Plan',
                             navigate: () =>
                                 navigateTo(const MembershipPlan(), context),
                           ),
                           QuickContainer(
-                            boxColor: Colors.blue,
-                            icon: Icons.menu_book_sharp,
+                            boxColor: c.onPrimaryContainer,
+                            iconBgColor: c.primaryContainer,
+                            icon: Icons.library_books_outlined,
                             subHead: 'Books List',
                             navigate: () =>
                                 navigateTo(const ListOfBooks(), context),
                           ),
                           QuickContainer(
-                            boxColor: Colors.green,
-                            icon: Icons.thumb_up_off_alt_rounded,
-                            subHead: 'Borrowed Book List',
+                            boxColor: c.onSuccessContainer,
+                            iconBgColor: c.successContainer,
+                            icon: Icons.assignment_returned_outlined,
+                            subHead: 'Borrowed Books List',
                             navigate: () =>
                                 navigateTo(const BorrowedBooksList(), context),
                           ),
                           QuickContainer(
-                            boxColor: Colors.orange,
-                            icon: Icons.local_library_rounded,
+                            boxColor: c.onWarningContainer,
+                            iconBgColor: c.warningContainer,
+                            icon: Icons.local_library_outlined,
                             subHead: 'Borrowed Books List',
                             navigate: () =>
                                 navigateTo(const BorrowedBooksList(), context),

@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/features/report/controllers/report_utils.dart';
 import 'package:librrr_management/data/models/books/books%20_class.dart';
 import 'package:librrr_management/data/models/borrowed_books/borrowed_book_class.dart';
@@ -39,7 +40,7 @@ class _ReportScreenState extends State<ReportScreen> {
     final int bookLength = bookBox.values.fold(
       0,
       (sum, element) {
-        return sum + int.parse(element.numberOfBooks);
+        return sum + (int.tryParse(element.numberOfBooks) ?? 0);
       },
     );
     setState(() {
@@ -54,96 +55,61 @@ class _ReportScreenState extends State<ReportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        appBar: const AppBarForAll(
-          appBarTitle: 'Report',
-          navToBorrow: false,
-        ),
-        body: LayoutBuilder(builder: (context, constraints) {
-          bool isWeb = constraints.maxWidth > 900;
-          return Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.05),
-                  Theme.of(context).colorScheme.surface,
-                ],
-              ),
-            ),
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Padding(
-                padding: const EdgeInsets.all(15),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        AboutTestStyle(
-                          text: 'Library Report',
-                          styleText: Theme.of(context).textTheme.headlineMedium,
-                        ),
-                        IconButton(
-                            onPressed: () {
-                              navigateTo(const SettingScreen(), context);
-                            },
-                            icon: Icon(
-                              Icons.settings,
-                              color: Theme.of(context).colorScheme.onSurface,
-                              size: 30,
-                            ))
-                      ],
-                    ),
-                    AboutTestStyle(
-                      text:
-                          'Analytics and insights for ${DateFormat('MMMM d').format(DateTime.now())}',
-                      styleText: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    const SizedBox(
-                      height: 30,
-                    ),
-                    AboutTestStyle(
-                      text: 'Overview',
-                      styleText: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(
-                      height: 10,
-                    ),
-                    ReportOverviewSection(
-                        isWeb: isWeb,
-                        totalBook: totalBook ?? 0,
-                        memberCount: memberCount ?? 0,
-                        availableBook: availableBook ?? 0,
-                        borrowedBookCount: borrowedBookCount ?? 0,
-                        totalFineAmount: totalFineAmount ?? "0"),
-                    const SizedBox(
-                      height: 30,
-                    ),
-                    ReportBorrowMonthlyChart(
-                      isWeb: isWeb,
-                    ),
-                    const SizedBox(
-                      height: 40,
-                    ),
-                    ReportBorrowWeeklyChart(
-                      isWeb: isWeb,
-                    ),
-                    const SizedBox(
-                      height: 40,
-                    ),
-                    ReportAllBooksChart(isWeb: isWeb)
-                  ],
-                ),
-              ),
-            ),
-          );
-        }),
+    final c = context.appColors;
+    return Scaffold(
+      backgroundColor: c.background,
+      appBar: AppBarForAll(
+        appBarTitle: 'Report',
+        navToBorrow: false,
+        actions: [
+          IconButton(
+            onPressed: () => navigateTo(const SettingScreen(), context),
+            icon: Icon(Icons.settings_outlined, color: c.onSurface, size: 22),
+          ),
+        ],
       ),
+      body: LayoutBuilder(builder: (context, constraints) {
+        final bool isWeb = constraints.maxWidth > 900;
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Library Report',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Analytics and insights for ${DateFormat('MMMM d').format(DateTime.now())}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Overview',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 12),
+              ReportOverviewSection(
+                isWeb: isWeb,
+                totalBook: totalBook ?? 0,
+                memberCount: memberCount ?? 0,
+                availableBook: availableBook ?? 0,
+                borrowedBookCount: borrowedBookCount ?? 0,
+                totalFineAmount: totalFineAmount ?? '0',
+              ),
+              const SizedBox(height: 24),
+              ReportBorrowMonthlyChart(isWeb: isWeb),
+              const SizedBox(height: 20),
+              ReportBorrowWeeklyChart(isWeb: isWeb),
+              const SizedBox(height: 20),
+              ReportAllBooksChart(isWeb: isWeb),
+              const SizedBox(height: 24),
+            ],
+          ),
+        );
+      }),
     );
   }
 }

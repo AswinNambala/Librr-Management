@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/data/models/requested_books/request_book_class.dart';
 import 'package:librrr_management/features/books/widgets/book_add_section.dart';
 import 'package:librrr_management/features/request%20book/provider/request_book_provider.dart';
@@ -38,7 +39,9 @@ class _RequestBookScreenState extends ConsumerState<RequestBookScreen> {
       rLanguage.text.trim(),
     );
 
-    final error = await ref.read(requestedBooksListProvider.notifier).addRequest(rbooksInfo);
+    final error = await ref
+        .read(requestedBooksListProvider.notifier)
+        .addRequest(rbooksInfo);
     if (!mounted) return;
 
     if (error != null) {
@@ -56,78 +59,128 @@ class _RequestBookScreenState extends ConsumerState<RequestBookScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      appBar: const AppBarForAll(appBarTitle: 'Request Book', navToBorrow: false),
-      body: LayoutBuilder(builder: (context, constraints) {
-        bool isWeb = constraints.maxWidth > 700;
-        return Padding(
-          padding: const EdgeInsets.all(15),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AllTextFormField(
-                  controller: rBookName,
-                  hint: 'Enter book name',
-                  validator: (value) {
-                    if (value == null || value.isEmpty) return 'field is empty';
-                    if (value.length < 3) return 'Atleast 3 letter needed';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 15),
-                AllTextFormField(
-                  controller: rAuthorName,
-                  hint: 'Enter author name',
-                  validator: (value) {
-                    if (value == null || value.isEmpty) return 'field is empty';
-                    if (value.length < 3) return 'Atleast 3 letter needed';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 15),
-                AllTextFormField(
-                  controller: rLanguage,
-                  hint: 'Enter book language',
-                  readOnly: true, 
-                  validator: (value) {
-                    if (value == null || value.isEmpty) return 'Select a language';
-                    return null;
-                  },
-                  onTap: () => addBookSelectLanguage(context, (language) {
-                    setState(() {
-                      rLanguage.text = language;
-                    });
-                  }),
-                ),
-                const SizedBox(height: 15),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      backgroundColor: c.background,
+      appBar:
+          const AppBarForAll(appBarTitle: 'Request Book', navToBorrow: false),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: c.outlineVariant),
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                            fixedSize: isWeb ? const Size(400, 50) : const Size(170, 40),
-                            backgroundColor: Colors.black.withValues(alpha: 0.8)),
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(
-                          'Cancel',
-                          style: Theme.of(context).textTheme.headlineSmall!.copyWith(color: Colors.red),
-                        )),
-                    ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                            fixedSize: isWeb ? const Size(400, 50) : const Size(140, 30),
-                            backgroundColor: Colors.red.withValues(alpha: 0.8)),
-                        onPressed: _onSave,
-                        child: const Text('save', style: TextStyle(fontSize: 24, color: Colors.white)),
+                    Center(
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: c.warningContainer,
+                          borderRadius: BorderRadius.circular(16),
                         ),
+                        child: Icon(
+                          Icons.post_add_rounded,
+                          size: 28,
+                          color: c.onWarningContainer,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Center(
+                      child: Text(
+                        'Log a Book Request',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Center(
+                      child: Text(
+                        'Add titles requested by members to stock later.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    AllTextFormField(
+                      controller: rBookName,
+                      label: 'Book Name',
+                      hint: 'Enter book name',
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'field is empty';
+                        }
+                        if (value.length < 3) return 'Atleast 3 letter needed';
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    AllTextFormField(
+                      controller: rAuthorName,
+                      label: 'Author Name',
+                      hint: 'Enter author name',
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'field is empty';
+                        }
+                        if (value.length < 3) return 'Atleast 3 letter needed';
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    AllTextFormField(
+                      controller: rLanguage,
+                      label: 'Language',
+                      hint: 'Select book language',
+                      readOnly: true,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Select a language';
+                        }
+                        return null;
+                      },
+                      onTap: () => addBookSelectLanguage(context, (language) {
+                        setState(() {
+                          rLanguage.text = language;
+                        });
+                      }),
+                    ),
+                    const SizedBox(height: 28),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Cancel'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: _onSave,
+                            child: const Text('Save'),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
-                )
-              ],
+                ),
+              ),
             ),
           ),
-        );
-      }),
+        ),
+      ),
     );
   }
 }
