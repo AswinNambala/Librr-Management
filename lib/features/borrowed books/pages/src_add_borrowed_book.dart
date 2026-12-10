@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/data/models/borrowed_books/borrowed_book_class.dart';
 import 'package:librrr_management/features/borrowed%20books/providers/borrowed_book_providers.dart';
 import 'package:librrr_management/features/borrowed%20books/widgets/add_borrowed_books.dart';
@@ -111,153 +112,190 @@ class _AddBorrowedBooksState extends ConsumerState<AddBorrowedBooks> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Scaffold(
+      backgroundColor: c.background,
       appBar: const AppBarForAll(
-        appBarTitle: 'Add Borrowed Books',
+        appBarTitle: 'Issue Book',
         navToBorrow: true,
       ),
       body: LayoutBuilder(builder: (context, constraints) {
-        bool isWeb = constraints.maxWidth > 700;
         return SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(15),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AllTextFormField(
-                    controller: brBookId,
-                    hint: 'Enter Book Id',
-                    readOnly: true,
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    controller: brBookName,
-                    hint: 'Display book Name',
-                    readOnly: true,
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    controller: brBookLanguage,
-                    hint: 'Display book language',
-                    readOnly: true,
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    controller: brMemberId,
-                    hint: "Enter members Id",
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty || value.trim() == 'LB') {
-                        return 'Enter a member id';
-                      }
-                      return null;
-                    },
-                    onChange: _onMemberIdChanged,
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    controller: brMemberName,
-                    hint: 'Display Members name',
-                    readOnly: true,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Member not found';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    controller: brMemberVaildity,
-                    hint: 'Members plan expire date',
-                    readOnly: true,
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    controller: brBorrowedDate,
-                    hint: 'Display borrowed date',
-                    readOnly: true,
-                    onTap: () {
-                      setState(() {
-                        final todaysDate = DateTime.now();
-                        final formatter = DateFormat('dd-MM-yyyy');
-                        brBorrowedDate.text = formatter.format(todaysDate);
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 15),
-                  AllTextFormField(
-                    controller: brReturnDate,
-                    hint: 'Select a date',
-                    readOnly: true, 
-                    onTap: () {
-                      borrowedBookExpireDatePicker(context, brReturnDate);
-                    },
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Select a date to return book';
-                      }
-                      if (borrowedReturnDateExceedsMemberExpiry(
-                          brReturnDate.text, brMemberVaildity.text)) {
-                        return 'Return date should be before members expire date';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 15),
-                  Text(
-                    'Note : default days for borrowing is $defualtDaysToBorrow',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    'Note : For late return, the fine amount per days will be ₹5',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    'Note : If book is damaged, full price of book will be collected as fine',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                              fixedSize: isWeb
-                                  ? const Size(400, 50)
-                                  : const Size(140, 30),
-                              backgroundColor:
-                                  Colors.black.withValues(alpha: 0.8)),
-                          onPressed: () => Navigator.pop(context),
-                          child: Text(
-                            'Cancel',
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Book Summary',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 10),
+                    AllTextFormField(
+                      controller: brBookId,
+                      label: 'Book ID',
+                      readOnly: true,
+                      isMono: true,
+                    ),
+                    const SizedBox(height: 12),
+                    AllTextFormField(
+                      controller: brBookName,
+                      label: 'Book Name',
+                      readOnly: true,
+                    ),
+                    const SizedBox(height: 12),
+                    AllTextFormField(
+                      controller: brBookLanguage,
+                      label: 'Language',
+                      readOnly: true,
+                    ),
+                    const SizedBox(height: 22),
+                    Text('Member Lookup',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 10),
+                    AllTextFormField(
+                      controller: brMemberId,
+                      label: 'Member ID',
+                      hint: 'Enter member ID',
+                      isMono: true,
+                      validator: (value) {
+                        if (value == null ||
+                            value.trim().isEmpty ||
+                            value.trim() == 'LB') {
+                          return 'Enter a member id';
+                        }
+                        return null;
+                      },
+                      onChange: _onMemberIdChanged,
+                    ),
+                    const SizedBox(height: 12),
+                    AllTextFormField(
+                      controller: brMemberName,
+                      label: 'Member Name',
+                      hint: 'Auto-filled from Member ID',
+                      readOnly: true,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Member not found';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    AllTextFormField(
+                      controller: brMemberVaildity,
+                      label: 'Membership Plan Expiry',
+                      hint: 'Auto-filled expiry date',
+                      readOnly: true,
+                    ),
+                    const SizedBox(height: 22),
+                    Text('Loan Dates',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 10),
+                    AllTextFormField(
+                      controller: brBorrowedDate,
+                      label: 'Borrowed Date',
+                      hint: 'Tap to fill today\'s date',
+                      readOnly: true,
+                      suffixIcon: Icon(Icons.today_rounded,
+                          size: 20, color: c.primary),
+                      onTap: () {
+                        setState(() {
+                          final todaysDate = DateTime.now();
+                          final formatter = DateFormat('dd-MM-yyyy');
+                          brBorrowedDate.text = formatter.format(todaysDate);
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    AllTextFormField(
+                      controller: brReturnDate,
+                      label: 'Return Date',
+                      hint: 'Select a return date',
+                      readOnly: true,
+                      suffixIcon: Icon(Icons.calendar_month_outlined,
+                          size: 20, color: c.primary),
+                      onTap: () {
+                        borrowedBookExpireDatePicker(context, brReturnDate);
+                      },
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Select a date to return book';
+                        }
+                        if (borrowedReturnDateExceedsMemberExpiry(
+                            brReturnDate.text, brMemberVaildity.text)) {
+                          return 'Return date should be before members expire date';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: c.warningContainer,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: c.warning.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.info_outline_rounded,
+                                  size: 18, color: c.onWarningContainer),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Library Lending Policy',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelLarge
+                                    ?.copyWith(color: c.onWarningContainer),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '• Default borrowing period is $defualtDaysToBorrow days.\n'
+                            '• Late return fine is ₹5 per day.\n'
+                            '• Damaged books incur the full book price as fine.',
                             style: Theme.of(context)
                                 .textTheme
-                                .headlineSmall!
-                                .copyWith(color: Colors.red),
-                          )),
-                      ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                              fixedSize: isWeb
-                                  ? const Size(400, 50)
-                                  : const Size(140, 30),
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.primary),
-                          onPressed: _onSave,
-                          child: Text(
-                            'Save',
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall!
-                                .copyWith(color: Colors.white),
-                          )),
-                    ],
-                  )
-                ],
+                                .bodySmall
+                                ?.copyWith(
+                                  color: c.onWarningContainer,
+                                  height: 1.5,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Cancel'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: _onSave,
+                            child: const Text('Save'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
               ),
             ),
           ),

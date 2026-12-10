@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/data/models/books/books%20_class.dart';
 import 'package:librrr_management/features/books/pages/src_book_profile.dart';
 import 'package:librrr_management/features/borrowed%20books/pages/src_borrowed_lists.dart';
@@ -12,69 +13,107 @@ class BooksListNavSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        backgroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            side: const BorderSide(color: Colors.white))),
-                    onPressed: () {
-                      navigateTo(const ListOfRequestBook(), context);
-                    },
-                    child: Text(
-                      'Requested Books',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    )),
-                const SizedBox(
-                  width: 5,
-                ),
-                ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        backgroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            side: const BorderSide(color: Colors.white))),
-                    onPressed: () {
-                      navigateTo(const BorrowedBooksList(), context);
-                    },
-                    child: Text(
-                      'Borrowed Books',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    )),
-                const SizedBox(
-                  width: 5,
-                ),
-                ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        backgroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            side: const BorderSide(color: Colors.white))),
-                    onPressed: () {
-                      navigateTo(const MemberList(), context);
-                    },
-                    child: Text(
-                      'Members List',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    )),
-                const SizedBox(
-                  width: 5,
-                ),
-              ],
-            ),
+    return SizedBox(
+      height: 38,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          _QuickNavChip(
+            icon: Icons.bookmark_add_outlined,
+            label: 'Requested Books',
+            onTap: () => navigateTo(const ListOfRequestBook(), context),
+          ),
+          const SizedBox(width: 8),
+          _QuickNavChip(
+            icon: Icons.assignment_returned_outlined,
+            label: 'Borrowed Books',
+            onTap: () => navigateTo(const BorrowedBooksList(), context),
+          ),
+          const SizedBox(width: 8),
+          _QuickNavChip(
+            icon: Icons.groups_outlined,
+            label: 'Members List',
+            onTap: () => navigateTo(const MemberList(), context),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickNavChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _QuickNavChip({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return Material(
+      color: c.secondaryContainer,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: c.onSecondaryContainer),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: c.onSecondaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+class _BookStatusBadge extends StatelessWidget {
+  final bool isAvailable;
+  const _BookStatusBadge({required this.isAvailable});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: isAvailable ? c.successContainer : c.errorContainer,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isAvailable ? Icons.check_circle_outline_rounded : Icons.block_rounded,
+            size: 13,
+            color: isAvailable ? c.onSuccessContainer : c.onErrorContainer,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            isAvailable ? 'Available' : 'Out of Stock',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color:
+                      isAvailable ? c.onSuccessContainer : c.onErrorContainer,
+                ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -91,109 +130,106 @@ class BooksListingSection extends StatefulWidget {
 class _BooksListingSectionState extends State<BooksListingSection> {
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-        itemCount: widget.fliteredBooks.length,
-        itemBuilder: (context, index) {
-          final bookData = widget.fliteredBooks[index];
-          return Card(
-            color: Theme.of(context).cardTheme.color,
-            elevation: 4,
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: ListTile(
-              onTap: () {
-                navigateTo(
-                    BooksProfileScreen(
-                      bookInfo: bookData,
-                      index: index,
-                    ),
-                    context);
-              },
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              leading: CircleAvatar(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(15),
-                  child: bookData.imageBook == null
-                      ? const Icon(Icons.menu_book)
-                      : Image.memory(bookData.imageBook!,
-                          fit: BoxFit.cover, height: 40, width: 40),
-                ),
-              ),
-              title: Text(
-                bookData.booksName,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 16),
+      itemCount: widget.fliteredBooks.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        final bookData = widget.fliteredBooks[index];
+        final bool isAvailable = bookData.numberOfBooks != '0';
+        return Material(
+          color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: c.outlineVariant, width: 1),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () {
+              navigateTo(
+                BooksProfileScreen(bookInfo: bookData, index: index),
+                context,
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
                 children: [
-                  Text(
-                    'by ${bookData.authorName}',
-                    style: Theme.of(context).textTheme.bodySmall,
+                  Container(
+                    width: 56,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      color: c.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: c.outlineVariant),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(7),
+                      child: bookData.imageBook == null
+                          ? Icon(Icons.menu_book_rounded,
+                              color: c.onSurfaceVariant, size: 26)
+                          : Image.memory(
+                              bookData.imageBook!,
+                              fit: BoxFit.cover,
+                            ),
+                    ),
                   ),
-                  const SizedBox(
-                    height: 7,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          bookData.booksName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'by ${bookData.authorName}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 8),
+                        _BookStatusBadge(isAvailable: isAvailable),
+                      ],
+                    ),
                   ),
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: bookData.numberOfBooks != '0'
-                            ? Text(
-                                'Available',
-                                style: Theme.of(context).textTheme.titleSmall,
-                              )
-                            : Text(
-                                'Out of Stock',
-                                style: Theme.of(context).textTheme.titleSmall,
-                              ),
-                      ),
-                      const SizedBox(
-                        width: 4,
-                      ),
-                    ],
-                  )
+                  BookOptionsMenu(bookData: bookData, index: index),
                 ],
               ),
-              trailing: BookOptionsMenu(
-                bookData: bookData,
-                index: index,
-              ),
             ),
-          );
-        });
+          ),
+        );
+      },
+    );
   }
 }
 
-// list of books girdview design
+// list of books gridview design
 Widget booksBuildGridViewBuilder(
     BuildContext context, BooksClass bookInfo, int index) {
-  return InkWell(
-    onTap: () {
-      navigateTo(
-          BooksProfileScreen(
-            bookInfo: bookInfo,
-            index: index,
-          ),
-          context);
-    },
-    child: Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
-        color: Theme.of(context).cardTheme.color,
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 4,
-            offset: Offset(2, 2),
-          )
-        ],
-      ),
+  final c = context.appColors;
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final bool isAvailable = bookInfo.numberOfBooks != '0';
+  return Material(
+    color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: BorderSide(color: c.outlineVariant, width: 1),
+    ),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () {
+        navigateTo(
+          BooksProfileScreen(bookInfo: bookInfo, index: index),
+          context,
+        );
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -202,26 +238,27 @@ Widget booksBuildGridViewBuilder(
             child: Container(
               width: double.infinity,
               decoration: BoxDecoration(
-                shape: BoxShape.rectangle,
-                color: Theme.of(context).colorScheme.onTertiary,
-                borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(10),
-                    topRight: Radius.circular(10)),
+                color: c.surfaceContainerHigh,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(15),
+                ),
               ),
               child: bookInfo.imageBook == null
-                  ? const Icon(Icons.menu_book, size: 30)
+                  ? Icon(Icons.menu_book_rounded,
+                      size: 36, color: c.onSurfaceVariant)
                   : ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child:
-                          Image.memory(bookInfo.imageBook!, fit: BoxFit.cover),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(15),
+                      ),
+                      child: Image.memory(bookInfo.imageBook!,
+                          fit: BoxFit.cover),
                     ),
             ),
           ),
           Expanded(
             flex: 2,
             child: Padding(
-              padding:
-                  const EdgeInsets.only(bottom: 5, left: 8, right: 8, top: 5),
+              padding: const EdgeInsets.all(10),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,43 +268,28 @@ Widget booksBuildGridViewBuilder(
                     children: [
                       Text(
                         bookInfo.booksName,
-                        style: Theme.of(context).textTheme.titleLarge,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontSize: 14,
+                            ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(bookInfo.authorName,
-                          style: Theme.of(context).textTheme.bodySmall),
+                      const SizedBox(height: 2),
+                      Text(
+                        bookInfo.authorName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontSize: 12,
+                            ),
+                      ),
                     ],
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                                color: Colors.green,
-                                borderRadius: BorderRadius.circular(10)),
-                            child: bookInfo.numberOfBooks != '0'
-                                ? Text(
-                                    'Available',
-                                    style:
-                                        Theme.of(context).textTheme.titleSmall,
-                                  )
-                                : Text(
-                                    'Out of Stock',
-                                    style:
-                                        Theme.of(context).textTheme.titleSmall,
-                                  ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  )
+                  _BookStatusBadge(isAvailable: isAvailable),
                 ],
               ),
             ),
-          )
+          ),
         ],
       ),
     ),

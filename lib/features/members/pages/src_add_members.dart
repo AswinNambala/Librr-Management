@@ -1,6 +1,7 @@
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/data/models/members/members_class.dart';
 import 'package:librrr_management/features/members/controllers/member_utils.dart';
 import 'package:librrr_management/features/members/providers/member_providers.dart';
@@ -77,7 +78,8 @@ class _AddMembersSCreenState extends ConsumerState<AddMembersSCreen> {
       booksPerMonth,
     );
 
-    final error = await ref.read(membersListProvider.notifier).addMember(newMember);
+    final error =
+        await ref.read(membersListProvider.notifier).addMember(newMember);
     if (!mounted) return;
 
     if (error != null) {
@@ -95,231 +97,308 @@ class _AddMembersSCreenState extends ConsumerState<AddMembersSCreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Scaffold(
+      backgroundColor: c.background,
       appBar: const AppBarForAll(
-        appBarTitle: 'Add Member Details',
+        appBarTitle: 'Add Member',
         navToBorrow: false,
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          bool isWeb = constraints.maxWidth > 600;
           return SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.only(
-                  left: isWeb ? 100 : 15,
-                  right: isWeb ? 100 : 15,
-                  top: isWeb ? 40 : 20,
-                  bottom: isWeb ? 40 : 10),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    Container(
-                      width: isWeb ? 200 : 150,
-                      height: isWeb ? 200 : 150,
-                      decoration: BoxDecoration(
-                        color: Colors.black,
-                        border: Border.all(color: Colors.white),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: GestureDetector(
-                        onTap: () => MemberUtils.addMemberPickImage(context, (bytes) {
-                          setState(() {
-                            imageByte = bytes;
-                          });
-                        }),
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            imageByte == null
-                                ? Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.photo,
-                                        size: 50,
-                                        color: Theme.of(context).iconTheme.color,
-                                      ),
-                                      const SizedBox(height: 5),
-                                      Text(
-                                        'Add Photo',
-                                        style: Theme.of(context).textTheme.bodyMedium,
+            padding: const EdgeInsets.all(16),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: GestureDetector(
+                          onTap: () =>
+                              MemberUtils.addMemberPickImage(context, (bytes) {
+                            setState(() {
+                              imageByte = bytes;
+                            });
+                          }),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                width: 112,
+                                height: 112,
+                                decoration: BoxDecoration(
+                                  color: c.primaryContainer,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: c.outlineVariant,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: imageByte == null
+                                    ? Icon(
+                                        Icons.person_outline_rounded,
+                                        size: 46,
+                                        color: c.onPrimaryContainer,
                                       )
-                                    ],
-                                  )
-                                : ClipRRect(
-                                    borderRadius: BorderRadius.circular(15),
-                                    child: Image.memory(
-                                      imageByte!,
-                                      fit: BoxFit.cover,
-                                      height: isWeb ? 200 : 150,
-                                      width: isWeb ? 200 : 150,
-                                    ))
-                          ],
+                                    : ClipOval(
+                                        child: Image.memory(
+                                          imageByte!,
+                                          fit: BoxFit.cover,
+                                          width: 112,
+                                          height: 112,
+                                        ),
+                                      ),
+                              ),
+                              Positioned(
+                                right: 0,
+                                bottom: 0,
+                                child: Container(
+                                  width: 34,
+                                  height: 34,
+                                  decoration: BoxDecoration(
+                                    color: c.primary,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                        color: c.background, width: 2),
+                                  ),
+                                  child: Icon(
+                                    Icons.camera_alt_outlined,
+                                    size: 16,
+                                    color: c.onPrimary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 30),
-                    AllTextFormField(
-                      controller: mFirstName,
-                      hint: 'First Name',
-                      validator: (value) {
-                        if (value == null || value.isEmpty) return 'Field is empty';
-                        if (value.length < 3) return 'At least 3 characters required';
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 15),
-                    AllTextFormField(
-                      controller: mLastName,
-                      hint: 'Last Name',
-                      validator: (value) {
-                        if (value == null || value.isEmpty) return 'Field is empty';
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 15),
-                    AllTextFormField(
-                      controller: mAddress,
-                      hint: 'Address',
-                      validator: (value) {
-                        if (value == null || value.isEmpty) return 'Field is empty';
-                        if (value.length < 3) return 'At least 3 characters required';
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 15),
-                    AllTextFormField(
-                      controller: mPinCode,
-                      hint: 'Pincode',
-                      keyboardType: TextInputType.number,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) return 'Field is empty';
-                        if (value.length != 6) return 'Pincode must be 6 digits';
-                        if (int.tryParse(value) == null) return 'Only numbers are accepted';
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 15),
-                    AllTextFormField(
-                      controller: mPhoneNumber,
-                      hint: 'Phone Number',
-                      keyboardType: TextInputType.phone,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) return 'Field is empty';
-                        if (value.length != 10) return 'Phone number must be 10 digits';
-                        if (int.tryParse(value) == null) return 'Only numbers are accepted';
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 15),
-                    AllTextFormField(
-                      controller: mGender,
-                      hint: 'Gender',
-                      readOnly: true,
-                      onTap: () => addMemberSelectGender(context, (gender) {
-                        setState(() {
-                          mGender.text = gender;
-                        });
-                      }),
-                    ),
-                    const SizedBox(height: 15),
-                    AllTextFormField(
-                      controller: mPlan,
-                      hint: 'Click the arrow to select a plan',
-                      readOnly: true,
-                      onTap: () => MemberUtils.addMemberMembershipPlanSelection(
-                        context,
-                        (plan, joinDate, expireDate, memberId, count) {
-                          setState(() {
-                            mPlan.text = plan;
-                            mJoinDate.text = joinDate;
-                            mExpireDate.text = expireDate;
-                            mMembersId.text = memberId;
-                            booksPerMonth = count;
-                            paymentSection = true;
-                          });
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    AllTextFormField(controller: mMembersId, hint: 'Members id', readOnly: true),
-                    const SizedBox(height: 15),
-                    AllTextFormField(
-                        controller: mJoinDate, hint: 'joining date of member', readOnly: true),
-                    const SizedBox(height: 15),
-                    AllTextFormField(
-                        controller: mExpireDate,
-                        hint: 'Expire date of membership',
-                        readOnly: true),
-                    const SizedBox(height: 10),
-                    if (paymentCompleted)
+                      const SizedBox(height: 24),
+                      Text('Personal Information',
+                          style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 12),
                       Row(
                         children: [
-                          const Icon(Icons.task_alt_outlined, color: Colors.green, size: 30),
-                          const SizedBox(width: 8),
                           Expanded(
-                            child: Text(
-                              'Membership payment is now completed',
-                              style: Theme.of(context).textTheme.bodyMedium,
+                            child: AllTextFormField(
+                              controller: mFirstName,
+                              label: 'First Name',
+                              hint: 'First name',
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Field is empty';
+                                }
+                                if (value.length < 3) {
+                                  return 'At least 3 characters required';
+                                }
+                                return null;
+                              },
                             ),
-                          )
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: AllTextFormField(
+                              controller: mLastName,
+                              label: 'Last Name',
+                              hint: 'Last name',
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Field is empty';
+                                }
+                                return null;
+                              },
+                            ),
+                          ),
                         ],
                       ),
-                    if (paymentCompleted) const SizedBox(height: 15),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                                fixedSize:
-                                    isWeb ? const Size(400, 50) : const Size(140, 30),
-                                backgroundColor: Colors.black.withValues(alpha: 0.8)),
-                            onPressed: () => Navigator.pop(context),
-                            child: Text(
-                              'Cancel',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium!
-                                  .copyWith(color: Colors.red),
-                            )),
-                        if (paymentSection && !paymentCompleted)
-                          ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                  fixedSize:
-                                      isWeb ? const Size(400, 50) : const Size(140, 30),
-                                  backgroundColor: Colors.black.withValues(alpha: 0.8)),
-                              onPressed: () async {
-                                bool cases = await bottomsheetforPayment(context);
-                                if (!mounted) return;
-                                if (cases) {
-                                  setState(() {
-                                    paymentCompleted = true;
-                                  });
-                                }
-                              },
-                              child: Text(
-                                'Payment',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium!
-                                    .copyWith(color: Colors.red),
-                              )),
-                        if (paymentCompleted)
-                          ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                fixedSize:
-                                    isWeb ? const Size(400, 50) : const Size(140, 30),
-                                backgroundColor: Colors.red.withValues(alpha: 0.8),
+                      const SizedBox(height: 12),
+                      AllTextFormField(
+                        controller: mGender,
+                        label: 'Gender',
+                        hint: 'Select gender',
+                        readOnly: true,
+                        onTap: () => addMemberSelectGender(context, (gender) {
+                          setState(() {
+                            mGender.text = gender;
+                          });
+                        }),
+                      ),
+                      const SizedBox(height: 12),
+                      AllTextFormField(
+                        controller: mPhoneNumber,
+                        label: 'Phone Number',
+                        hint: '10-digit mobile number',
+                        keyboardType: TextInputType.phone,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Field is empty';
+                          }
+                          if (value.length != 10) {
+                            return 'Phone number must be 10 digits';
+                          }
+                          if (int.tryParse(value) == null) {
+                            return 'Only numbers are accepted';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      AllTextFormField(
+                        controller: mAddress,
+                        label: 'Address',
+                        hint: 'Full residential address',
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Field is empty';
+                          }
+                          if (value.length < 3) {
+                            return 'At least 3 characters required';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      AllTextFormField(
+                        controller: mPinCode,
+                        label: 'Pincode',
+                        hint: '6-digit pincode',
+                        keyboardType: TextInputType.number,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Field is empty';
+                          }
+                          if (value.length != 6) {
+                            return 'Pincode must be 6 digits';
+                          }
+                          if (int.tryParse(value) == null) {
+                            return 'Only numbers are accepted';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 24),
+                      Text('Membership Plan',
+                          style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 12),
+                      AllTextFormField(
+                        controller: mPlan,
+                        label: 'Select Plan',
+                        hint: 'Tap to choose a membership plan',
+                        readOnly: true,
+                        onTap: () =>
+                            MemberUtils.addMemberMembershipPlanSelection(
+                          context,
+                          (plan, joinDate, expireDate, memberId, count) {
+                            setState(() {
+                              mPlan.text = plan;
+                              mJoinDate.text = joinDate;
+                              mExpireDate.text = expireDate;
+                              mMembersId.text = memberId;
+                              booksPerMonth = count;
+                              paymentSection = true;
+                            });
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      AllTextFormField(
+                        controller: mMembersId,
+                        label: 'Member ID',
+                        hint: 'Auto-generated',
+                        readOnly: true,
+                        isMono: true,
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: AllTextFormField(
+                              controller: mJoinDate,
+                              label: 'Joining Date',
+                              hint: 'Auto-filled',
+                              readOnly: true,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: AllTextFormField(
+                              controller: mExpireDate,
+                              label: 'Expiry Date',
+                              hint: 'Auto-filled',
+                              readOnly: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      if (paymentCompleted)
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: c.successContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.check_circle_outline_rounded,
+                                  color: c.onSuccessContainer, size: 22),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Membership payment is now completed',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelLarge
+                                      ?.copyWith(color: c.onSuccessContainer),
+                                ),
                               ),
-                              onPressed: _onSave,
-                              child: const Text(
-                                'Save',
-                                style: TextStyle(fontSize: 24, color: Colors.white),
-                              )),
-                      ],
-                    )
-                  ],
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('Cancel'),
+                            ),
+                          ),
+                          if (paymentSection && !paymentCompleted) ...[
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: ElevatedButton(
+                                onPressed: () async {
+                                  bool cases =
+                                      await bottomsheetforPayment(context);
+                                  if (!mounted) return;
+                                  if (cases) {
+                                    setState(() {
+                                      paymentCompleted = true;
+                                    });
+                                  }
+                                },
+                                child: const Text('Payment'),
+                              ),
+                            ),
+                          ],
+                          if (paymentCompleted) ...[
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: ElevatedButton(
+                                onPressed: _onSave,
+                                child: const Text('Save'),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
                 ),
               ),
             ),

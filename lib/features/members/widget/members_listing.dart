@@ -1,34 +1,28 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/data/models/members/members_class.dart';
 import 'package:librrr_management/features/members/pages/src_member_profile.dart';
 import 'package:librrr_management/core/helpers/about_test_style.dart';
 import 'package:librrr_management/core/helpers/menu_options.dart';
 
-// members listing page gird view design
 Widget membersBuildGridViewBuilder(
     BuildContext context, MemberClass data, int index) {
-  return InkWell(
-    onTap: () {
-      navigateTo(
-        MemebersProfileScreen(
-          memberDetails: data,
-          membersKey: index,
-        ),
-        context,
-      );
-    },
-    child: Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
-        color: Theme.of(context).cardTheme.color,
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 4,
-            offset: Offset(2, 2),
-          )
-        ],
-      ),
+  final c = context.appColors;
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return Material(
+    color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: BorderSide(color: c.outlineVariant),
+    ),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () {
+        navigateTo(
+          MemebersProfileScreen(memberDetails: data, membersKey: index),
+          context,
+        );
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -37,16 +31,17 @@ Widget membersBuildGridViewBuilder(
             child: Container(
               width: double.infinity,
               decoration: BoxDecoration(
-                shape: BoxShape.rectangle,
-                color: Theme.of(context).colorScheme.onTertiary,
-                borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(10),
-                    topRight: Radius.circular(10)),
+                color: c.surfaceContainerHigh,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(15)),
               ),
               child: data.profileImage == null
-                  ? const Icon(Icons.person, size: 30)
+                  ? Icon(Icons.person_outline_rounded,
+                      size: 40, color: c.onSurfaceVariant)
                   : ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(15),
+                      ),
                       child: Image.memory(
                         data.profileImage!,
                         fit: BoxFit.cover,
@@ -57,27 +52,31 @@ Widget membersBuildGridViewBuilder(
           Expanded(
             flex: 2,
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 5, left: 8, right: 8),
+              padding: const EdgeInsets.all(10),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "${data.mFirstName} ${data.mLastName}",
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(data.mMembersId,
-                          style: Theme.of(context).textTheme.bodySmall),
-                    ],
+                  Text(
+                    '${data.mFirstName} ${data.mLastName}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontSize: 14),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    data.mMembersId,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.monoStyle.copyWith(fontSize: 12),
                   ),
                 ],
               ),
             ),
-          )
+          ),
         ],
       ),
     ),
@@ -95,55 +94,82 @@ class MembersListingSection extends StatefulWidget {
 class _MembersListingSectionState extends State<MembersListingSection> {
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(12),
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 16),
       itemCount: widget.filteredMembers.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final account = widget.filteredMembers[index];
-        return Card(
-          color: Theme.of(context).cardTheme.color,
-          elevation: 4,
-          margin: const EdgeInsets.symmetric(vertical: 8),
+        return Material(
+          color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: c.outlineVariant),
           ),
           child: InkWell(
+            borderRadius: BorderRadius.circular(16),
             onTap: () {
               navigateTo(
                 MemebersProfileScreen(
-                  memberDetails: account,
-                  membersKey: index,
-                ),
+                    memberDetails: account, membersKey: index),
                 context,
               );
             },
-            child: ListTile(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              leading: CircleAvatar(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(25),
-                  child: account.profileImage == null
-                      ? const Icon(Icons.person)
-                      : Image.memory(
-                          account.profileImage!,
-                          fit: BoxFit.cover,
-                          height: 40,
-                          width: 40,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: c.primaryContainer,
+                    backgroundImage: account.profileImage != null
+                        ? MemoryImage(account.profileImage!)
+                        : null,
+                    child: account.profileImage == null
+                        ? Icon(Icons.person_outline_rounded,
+                            color: c.onPrimaryContainer)
+                        : null,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${account.mFirstName} ${account.mLastName}'.trim(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                ),
-              ),
-              title: Text(
-                account.mFirstName,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              subtitle: Text(
-                account.mMembersId,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              trailing: MemberOptionsMenus(
-                account: account,
-                index: index,
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            Text(account.mMembersId, style: context.monoStyle),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: c.secondaryContainer,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                account.mPlan,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(color: c.onSecondaryContainer),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  MemberOptionsMenus(account: account, index: index),
+                ],
               ),
             ),
           ),

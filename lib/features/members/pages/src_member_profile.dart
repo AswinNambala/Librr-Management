@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:librrr_management/core/helpers/appbar_for_all.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/data/models/members/members_class.dart';
 import 'package:librrr_management/features/members/pages/src_edit_members.dart';
 import 'package:librrr_management/features/members/providers/member_providers.dart';
@@ -37,6 +39,7 @@ class _MemebersProfileScreenState extends ConsumerState<MemebersProfileScreen>
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final memberId = widget.memberDetails.mMembersId;
     final booksInHandAsync = ref.watch(memberBooksInHandProvider(memberId));
     final finishedBooksAsync = ref.watch(memberFinishedBooksProvider(memberId));
@@ -47,49 +50,35 @@ class _MemebersProfileScreenState extends ConsumerState<MemebersProfileScreen>
     final remainingDays = memberRemainingDays(widget.memberDetails.mExpireDate);
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: c.background,
+      appBar: AppBarForAll(
+        appBarTitle: 'Member Profile',
+        navToBorrow: false,
+        actions: [
+          IconButton(
+            onPressed: () {
+              navigateTo(
+                EditMemberScreen(memberEditDetails: widget.memberDetails),
+                context,
+              );
+            },
+            icon: Icon(Icons.edit_outlined, color: c.onSurface, size: 22),
+          ),
+        ],
+      ),
       bottomNavigationBar: BottomNavBar(
-          currentIndex: 1,
-          onTap: (index) {
-            clearNavigateToHome(const DashboardScreen(), context);
-          }),
+        currentIndex: 1,
+        onTap: (index) {
+          clearNavigateToHome(const DashboardScreen(), context);
+        },
+      ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          bool isWeb = constraints.maxWidth > 600;
-          return Container(
-            decoration: BoxDecoration(
-                gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                  Theme.of(context).colorScheme.surface
-                ])),
-            padding: const EdgeInsets.all(20),
+          final bool isWeb = constraints.maxWidth > 600;
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Column(
               children: [
-                const SizedBox(height: 30),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.arrow_back,
-                            color: Colors.white, size: 30)),
-                    IconButton(
-                        onPressed: () {
-                          navigateTo(
-                              EditMemberScreen(
-                                memberEditDetails: widget.memberDetails,
-                              ),
-                              context);
-                        },
-                        icon: Icon(Icons.edit,
-                            color: Theme.of(context).colorScheme.primary,
-                            size: 25))
-                  ],
-                ),
-                const SizedBox(height: 20),
                 MemberProfileDetialsSection(
                   isWeb: isWeb,
                   memberDetails: widget.memberDetails,
@@ -97,45 +86,54 @@ class _MemebersProfileScreenState extends ConsumerState<MemebersProfileScreen>
                   remainingDays: remainingDays,
                   booksInHand: booksInHandList,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 14),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
                       child: CountContainerMember(
-                          icon: Icons.book,
-                          iconColor: Colors.blue,
-                          count:
-                              "${booksInHandList.length} / ${widget.memberDetails.mBooksPerMonth}",
-                          head: 'Reading'),
+                        icon: Icons.menu_book_rounded,
+                        iconColor: c.onSecondaryContainer,
+                        iconBgColor: c.secondaryContainer,
+                        count:
+                            '${booksInHandList.length}/${widget.memberDetails.mBooksPerMonth}',
+                        head: 'Reading',
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: CountContainerMember(
-                          iconColor: Colors.yellow,
-                          icon: Icons.bookmark,
-                          count: finishedBookList.length.toString(),
-                          head: 'Borrowed'),
+                        iconColor: c.onPrimaryContainer,
+                        iconBgColor: c.primaryContainer,
+                        icon: Icons.bookmark_outline_rounded,
+                        count: finishedBookList.length.toString(),
+                        head: 'Borrowed',
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: CountContainerMember(
-                          iconColor: Colors.red,
-                          icon: Icons.account_balance_wallet_rounded,
-                          count: '₹$totalFine',
-                          head: 'Total Fine'),
+                        iconColor: c.onErrorContainer,
+                        iconBgColor: c.errorContainer,
+                        icon: Icons.account_balance_wallet_outlined,
+                        count: '₹$totalFine',
+                        head: 'Total Fine',
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
                 MemberProfileTabBar(tabControl: tabBarController),
+                const SizedBox(height: 12),
                 Expanded(
-                  child: TabBarView(controller: tabBarController, children: [
-                    MembersProfileCurrentTab(currentBooks: booksInHandList),
-                    MembersProfileHistoryTab(finishedBooks: finishedBookList),
-                    MembersProfileLateFinesTab(fineBooks: fineBookList),
-                  ]),
-                )
+                  child: TabBarView(
+                    controller: tabBarController,
+                    children: [
+                      MembersProfileCurrentTab(currentBooks: booksInHandList),
+                      MembersProfileHistoryTab(finishedBooks: finishedBookList),
+                      MembersProfileLateFinesTab(fineBooks: fineBookList),
+                    ],
+                  ),
+                ),
               ],
             ),
           );

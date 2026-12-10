@@ -1,11 +1,10 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive/hive.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/features/report/controllers/report_utils.dart';
 import 'package:librrr_management/data/models/borrowed_books/borrowed_book_class.dart';
-import 'package:librrr_management/core/helpers/about_test_style.dart';
 
-// report page borrowed books monthly chart sections
 class ReportBorrowMonthlyChart extends StatefulWidget {
   final bool isWeb;
   const ReportBorrowMonthlyChart({super.key, required this.isWeb});
@@ -16,6 +15,7 @@ class ReportBorrowMonthlyChart extends StatefulWidget {
 
 class _ReportBorrowChartState extends State<ReportBorrowMonthlyChart> {
   late List<FlSpot> monthlyData;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -25,180 +25,160 @@ class _ReportBorrowChartState extends State<ReportBorrowMonthlyChart> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final double maxVal = monthlyData.isEmpty
+        ? 4
+        : monthlyData.map((e) => e.y).reduce((a, b) => a > b ? a : b) + 4;
+
     return Container(
       width: double.infinity,
-      height: widget.isWeb ? 500 : 400,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.onSurface,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.3),
-            spreadRadius: 2,
-            blurRadius: 5,
-          )
-        ],
+        color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: c.outlineVariant),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.show_chart_rounded,
-                color: Colors.red,
-                size: 30,
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: c.primaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(Icons.show_chart_rounded,
+                    color: c.onPrimaryContainer, size: 18),
               ),
-              const SizedBox(
-                width: 10,
-              ),
-              AboutTestStyle(
-                text: 'Monthly Borrowing Trends',
-                styleText: Theme.of(context).textTheme.bodyLarge,
-              ),
+              const SizedBox(width: 10),
+              Text('Monthly Borrowing Trends',
+                  style: Theme.of(context).textTheme.titleMedium),
             ],
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 16),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
-              height: widget.isWeb ? 400 : 300,
-              width: widget.isWeb ? 1300 : 800,
+              height: widget.isWeb ? 320 : 250,
+              width: widget.isWeb ? 1100 : 720,
               child: Padding(
-                padding: const EdgeInsets.only(
-                    top: 5, left: 10, right: 15, bottom: 5),
-                child: LineChart(LineChartData(
+                padding: const EdgeInsets.only(top: 8, right: 16),
+                child: LineChart(
+                  LineChartData(
                     gridData: FlGridData(
                       show: true,
                       drawVerticalLine: false,
                       horizontalInterval: 1,
-                      getDrawingHorizontalLine: (value) => const FlLine(
-                        color: Colors.white,
+                      getDrawingHorizontalLine: (_) => FlLine(
+                        color: c.outlineVariant,
                         strokeWidth: 1,
                       ),
                     ),
                     titlesData: FlTitlesData(
-                        rightTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                        topTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                        bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                                showTitles: true,
-                                interval: 1,
-                                reservedSize: 30,
-                                getTitlesWidget: (value, meta) {
-                                  const months = [
-                                    'Jan',
-                                    'Feb',
-                                    'Mar',
-                                    'Apr',
-                                    'May',
-                                    'Jun',
-                                    'Jul',
-                                    'Aug',
-                                    'Sep',
-                                    'Oct',
-                                    'Nov',
-                                    'Dec'
-                                  ];
-                                  if (value >= 0 && value < months.length) {
-                                    return SideTitleWidget(
-                                      space: 8,
-                                      axisSide: meta.axisSide,
-                                      child: Text(
-                                        months[value.toInt()],
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium,
-                                      ),
-                                    );
-                                  }
-                                  return const SizedBox();
-                                })),
-                        leftTitles: AxisTitles(
-                            sideTitles: SideTitles(
+                      rightTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false)),
+                      topTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false)),
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
                           showTitles: true,
                           interval: 1,
-                          reservedSize: 30,
+                          reservedSize: 28,
                           getTitlesWidget: (value, meta) {
-                            return SideTitleWidget(
-                              space: 8,
-                              axisSide: meta.axisSide,
-                              child: Text(
-                                value.toInt().toString(),
-                                style: Theme.of(context).textTheme.bodyMedium,
-                              ),
-                            );
+                            const months = [
+                              'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                              'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+                            ];
+                            if (value >= 0 && value < months.length) {
+                              return SideTitleWidget(
+                                space: 8,
+                                axisSide: meta.axisSide,
+                                child: Text(
+                                  months[value.toInt()],
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                              );
+                            }
+                            return const SizedBox();
                           },
-                        ))),
-                    borderData: FlBorderData(
-                      show: true,
+                        ),
+                      ),
+                      leftTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          interval: 1,
+                          reservedSize: 28,
+                          getTitlesWidget: (value, meta) => SideTitleWidget(
+                            space: 8,
+                            axisSide: meta.axisSide,
+                            child: Text(
+                              value.toInt().toString(),
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
+                    borderData: FlBorderData(show: false),
                     minX: 0,
                     maxX: 11,
                     minY: 0,
-                    maxY: monthlyData
-                            .map((e) => e.y)
-                            .reduce((a, b) => a > b ? a : b) +
-                        4,
+                    maxY: maxVal,
                     lineBarsData: [
                       LineChartBarData(
-                          spots: monthlyData,
-                          isCurved: true,
-                          color: Theme.of(context).colorScheme.secondary,
-                          barWidth: 3,
-                          isStrokeCapRound: true,
-                          dotData: FlDotData(
-                            show: true,
-                            getDotPainter: (spots, percentage, barData, index) {
-                              return FlDotCirclePainter(
-                                  radius: 4,
-                                  color: Theme.of(context).colorScheme.primary,
-                                  strokeWidth: 2,
-                                  strokeColor: Colors.white);
-                            },
+                        spots: monthlyData,
+                        isCurved: true,
+                        color: c.primary,
+                        barWidth: 2.5,
+                        isStrokeCapRound: true,
+                        dotData: FlDotData(
+                          show: true,
+                          getDotPainter: (_, __, ___, ____) =>
+                              FlDotCirclePainter(
+                            radius: 3.5,
+                            color: c.primary,
+                            strokeWidth: 2,
+                            strokeColor: c.surfaceContainerLowest,
                           ),
-                          belowBarData: BarAreaData(
-                            show: true,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .secondary
-                                .withValues(alpha: 0.1),
-                          ))
-                    ])),
+                        ),
+                        belowBarData: BarAreaData(
+                          show: true,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              c.primary.withValues(alpha: 0.22),
+                              c.primary.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.circle,
-                color: Colors.red,
-                size: 15,
-              ),
-              const SizedBox(
-                width: 10,
-              ),
-              AboutTestStyle(
-                text: 'Books Borrowed',
-                styleText: Theme.of(context).textTheme.bodyMedium,
-              )
+              Icon(Icons.circle, color: c.primary, size: 10),
+              const SizedBox(width: 6),
+              Text('Books Borrowed',
+                  style: Theme.of(context).textTheme.labelSmall),
             ],
-          )
+          ),
         ],
       ),
     );
   }
 }
 
-// report page borrowed books weekly chart sections
 class ReportBorrowWeeklyChart extends StatefulWidget {
   final bool isWeb;
   const ReportBorrowWeeklyChart({super.key, required this.isWeb});
@@ -210,6 +190,7 @@ class ReportBorrowWeeklyChart extends StatefulWidget {
 
 class _ReportBorrowWeeklyChartState extends State<ReportBorrowWeeklyChart> {
   late List<FlSpot> weeklyData;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -219,186 +200,159 @@ class _ReportBorrowWeeklyChartState extends State<ReportBorrowWeeklyChart> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final double maxVal = weeklyData.isEmpty
+        ? 4
+        : weeklyData.map((e) => e.y).reduce((a, b) => a > b ? a : b) + 4;
+
     return Container(
       width: double.infinity,
-      height: widget.isWeb ? 500 : 400,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.onSurface,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.3),
-            spreadRadius: 2,
-            blurRadius: 5,
-          )
-        ],
+        color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: c.outlineVariant),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.bar_chart_outlined,
-                color: Colors.red,
-                size: 30,
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: c.secondaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(Icons.bar_chart_rounded,
+                    color: c.onSecondaryContainer, size: 18),
               ),
-              const SizedBox(
-                width: 10,
-              ),
-              AboutTestStyle(
-                text: 'Weekly Activity',
-                styleText: Theme.of(context).textTheme.bodyLarge,
-              ),
+              const SizedBox(width: 10),
+              Text('Weekly Activity',
+                  style: Theme.of(context).textTheme.titleMedium),
             ],
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 16),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
-              width: widget.isWeb ? 1300 : 600,
-              height: widget.isWeb ? 400 : 300,
+              width: widget.isWeb ? 1100 : 520,
+              height: widget.isWeb ? 320 : 240,
               child: Padding(
-                padding: const EdgeInsets.only(
-                    top: 5, left: 10, right: 15, bottom: 5),
-                child: LineChart(LineChartData(
+                padding: const EdgeInsets.only(top: 8, right: 16),
+                child: LineChart(
+                  LineChartData(
                     gridData: FlGridData(
                       show: true,
                       drawVerticalLine: false,
                       horizontalInterval: 1,
-                      getDrawingHorizontalLine: (value) => const FlLine(
-                        color: Colors.white,
+                      getDrawingHorizontalLine: (_) => FlLine(
+                        color: c.outlineVariant,
                         strokeWidth: 1,
                       ),
                     ),
                     titlesData: FlTitlesData(
-                        rightTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                        topTitles: const AxisTitles(
-                            sideTitles: SideTitles(showTitles: false)),
-                        bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                                showTitles: true,
-                                interval: 1,
-                                reservedSize: 30,
-                                getTitlesWidget: (value, meta) {
-                                  const weeks = [
-                                    'Mon',
-                                    'Tue',
-                                    'Wed',
-                                    'Thu',
-                                    'Fri',
-                                    'Sat',
-                                    'Sun',
-                                  ];
-                                  if (value >= 0 && value < weeks.length) {
-                                    return SideTitleWidget(
-                                      space: 8,
-                                      axisSide: meta.axisSide,
-                                      child: Text(
-                                        weeks[value.toInt()],
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium,
-                                      ),
-                                    );
-                                  }
-                                  return const SizedBox();
-                                })),
-                        leftTitles: AxisTitles(
-                            sideTitles: SideTitles(
+                      rightTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false)),
+                      topTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false)),
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
                           showTitles: true,
                           interval: 1,
-                          reservedSize: 30,
+                          reservedSize: 28,
                           getTitlesWidget: (value, meta) {
-                            return SideTitleWidget(
-                              space: 8,
-                              axisSide: meta.axisSide,
-                              child: Text(
-                                value.toInt().toString(),
-                                style: Theme.of(context).textTheme.bodyMedium,
-                              ),
-                            );
+                            const weeks = [
+                              'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'
+                            ];
+                            if (value >= 0 && value < weeks.length) {
+                              return SideTitleWidget(
+                                space: 8,
+                                axisSide: meta.axisSide,
+                                child: Text(
+                                  weeks[value.toInt()],
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                              );
+                            }
+                            return const SizedBox();
                           },
-                        ))),
-                    borderData: FlBorderData(
-                      show: true,
+                        ),
+                      ),
+                      leftTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          interval: 1,
+                          reservedSize: 28,
+                          getTitlesWidget: (value, meta) => SideTitleWidget(
+                            space: 8,
+                            axisSide: meta.axisSide,
+                            child: Text(
+                              value.toInt().toString(),
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
+                    borderData: FlBorderData(show: false),
                     minX: 0,
                     maxX: 6,
                     minY: 0,
-                    maxY: weeklyData
-                            .map((e) => e.y)
-                            .reduce((a, b) => a > b ? a : b) +
-                        4,
+                    maxY: maxVal,
                     lineBarsData: [
                       LineChartBarData(
-                          spots: weeklyData,
-                          isCurved: true,
-                          color: Theme.of(context).colorScheme.secondary,
-                          barWidth: 3,
-                          isStrokeCapRound: true,
-                          dotData: FlDotData(
-                            show: true,
-                            getDotPainter: (spots, percentage, barData, index) {
-                              return FlDotCirclePainter(
-                                  radius: 4,
-                                  color:
-                                      Theme.of(context).colorScheme.onSurface,
-                                  strokeWidth: 2,
-                                  strokeColor: Colors.white);
-                            },
+                        spots: weeklyData,
+                        isCurved: true,
+                        color: c.secondary,
+                        barWidth: 2.5,
+                        isStrokeCapRound: true,
+                        dotData: FlDotData(
+                          show: true,
+                          getDotPainter: (_, __, ___, ____) =>
+                              FlDotCirclePainter(
+                            radius: 3.5,
+                            color: c.secondary,
+                            strokeWidth: 2,
+                            strokeColor: c.surfaceContainerLowest,
                           ),
-                          belowBarData: BarAreaData(
-                            show: true,
-                            gradient: LinearGradient(
-                              colors: [
-                                Theme.of(context)
-                                    .colorScheme
-                                    .primary
-                                    .withValues(alpha: 0.3),
-                                Theme.of(context)
-                                    .colorScheme
-                                    .primary
-                                    .withValues(alpha: 0.1),
-                              ],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                            ),
-                          ))
-                    ])),
+                        ),
+                        belowBarData: BarAreaData(
+                          show: true,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              c.secondary.withValues(alpha: 0.25),
+                              c.secondary.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.circle,
-                color: Colors.red,
-                size: 15,
-              ),
-              const SizedBox(
-                width: 10,
-              ),
-              AboutTestStyle(
-                text: 'Books Borrowed',
-                styleText: Theme.of(context).textTheme.bodyMedium,
-              )
+              Icon(Icons.circle, color: c.secondary, size: 10),
+              const SizedBox(width: 6),
+              Text('Books Borrowed',
+                  style: Theme.of(context).textTheme.labelSmall),
             ],
-          )
+          ),
         ],
       ),
     );
   }
 }
 
-// report page books categories distribution chart sections
 class ReportAllBooksChart extends StatefulWidget {
   final bool isWeb;
   const ReportAllBooksChart({super.key, required this.isWeb});
@@ -435,11 +389,12 @@ class _ReportAllBooksChartState extends State<ReportAllBooksChart> {
       return PieChartSectionData(
         value: entry.value.toDouble(),
         title: '${entry.value}',
+        radius: 56,
         color: ReportUtils.colorList[index],
         titleStyle: const TextStyle(
           color: Colors.white,
-          fontSize: 14,
-          fontWeight: FontWeight.bold,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
         ),
       );
     }).toList();
@@ -447,53 +402,54 @@ class _ReportAllBooksChartState extends State<ReportAllBooksChart> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      width: 500,
-      height: 550,
-      padding: const EdgeInsets.all(10),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.onSurface,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.3),
-            spreadRadius: 2,
-            blurRadius: 5,
-          )
-        ],
+        color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: c.outlineVariant),
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.pie_chart,
-                color: Colors.yellow,
-                size: 30,
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: c.warningContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(Icons.pie_chart_outline_rounded,
+                    color: c.onWarningContainer, size: 18),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: AboutTestStyle(
-                  text: 'Books Categories Distribution',
-                  styleText: Theme.of(context).textTheme.bodyLarge,
+                child: Text(
+                  'Book Categories Distribution',
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 15),
+          const SizedBox(height: 16),
           SizedBox(
-            width: widget.isWeb ? double.infinity : 450,
-            height: 300,
+            width: double.infinity,
+            height: 240,
             child: Center(
               child: genreData.isEmpty
-                  ? const CircularProgressIndicator()
+                  ? Text('No category data yet',
+                      style: Theme.of(context).textTheme.bodySmall)
                   : Directionality(
                       textDirection: TextDirection.ltr,
                       child: PieChart(
                         PieChartData(
                           sections: genreData,
-                          centerSpaceRadius: 50,
+                          centerSpaceRadius: 48,
                           sectionsSpace: 3,
                           borderData: FlBorderData(show: false),
                           pieTouchData: PieTouchData(enabled: false),
@@ -502,56 +458,27 @@ class _ReportAllBooksChartState extends State<ReportAllBooksChart> {
                     ),
             ),
           ),
-          const SizedBox(height: 20),
-          _buildLegend(context),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 16,
+            runSpacing: 10,
+            children: List.generate(
+              genreList.length,
+              (index) => _buildLegendItem(index, genreList[index]),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildLegend(BuildContext context) {
-    TextStyle? textStyle = Theme.of(context).textTheme.bodyMedium;
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _buildLegendItem(0, 'Supernatural', textStyle),
-            _buildLegendItem(1, 'Romance', textStyle),
-            _buildLegendItem(2, 'Travel', textStyle),
-          ],
-        ),
-        const SizedBox(height: 20),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _buildLegendItem(3, 'Personal Development', textStyle),
-            _buildLegendItem(4, 'Comedy', textStyle),
-          ],
-        ),
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            _buildLegendItem(5, 'Other', textStyle),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLegendItem(int index, String label, TextStyle? style) {
+  Widget _buildLegendItem(int index, String label) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          Icons.circle,
-          color: ReportUtils.colorList[index],
-          size: 15,
-        ),
-        const SizedBox(width: 5),
-        AboutTestStyle(
-          text: label,
-          styleText: style,
-        ),
+        Icon(Icons.circle, color: ReportUtils.colorList[index], size: 10),
+        const SizedBox(width: 6),
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

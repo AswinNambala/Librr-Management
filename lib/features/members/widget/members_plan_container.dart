@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 
 class PlanContainer extends StatelessWidget {
   final String planHead;
   final String planPrice;
+  final String? priceSubtitle;
+  final String? badgeText;
+  final bool isHighlighted;
   final String planDetails1;
   final String planDetails2;
   final String planDetails3;
@@ -11,6 +15,9 @@ class PlanContainer extends StatelessWidget {
   const PlanContainer({
     required this.planHead,
     required this.planPrice,
+    this.priceSubtitle,
+    this.badgeText,
+    this.isHighlighted = false,
     this.planIcons,
     required this.planDetails1,
     required this.planDetails2,
@@ -20,92 +27,138 @@ class PlanContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
-      width: double.infinity, 
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.9),
-            Theme.of(context).colorScheme.error.withValues(alpha: 0.8)
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+        color: isDark ? c.surfaceContainerLow : c.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isHighlighted ? c.primary : c.outlineVariant,
+          width: isHighlighted ? 2 : 1,
         ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black26,
-            offset: Offset(0, 4),
-            blurRadius: 8,
-          )
-        ],
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min, 
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (planIcons != null)
+                    if (badgeText != null) ...[
                       Container(
-                        padding: const EdgeInsets.all(6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primary,
-                          shape: BoxShape.circle,
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Colors.black26,
-                              blurRadius: 4,
-                              offset: Offset(2, 2),
+                          color: c.primaryContainer,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.star_rounded,
+                              size: 14,
+                              color: c.onPrimaryContainer,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              badgeText!,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelSmall
+                                  ?.copyWith(
+                                    color: c.onPrimaryContainer,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                             ),
                           ],
                         ),
-                        child: Icon(
-                          planIcons,
-                          size: 30,
-                          color: Colors.white,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    Row(
+                      children: [
+                        if (planIcons != null) ...[
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: isHighlighted
+                                  ? c.primaryContainer
+                                  : c.secondaryContainer,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(
+                              planIcons,
+                              size: 18,
+                              color: isHighlighted
+                                  ? c.onPrimaryContainer
+                                  : c.onSecondaryContainer,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
+                        Flexible(
+                          child: Text(
+                            planHead,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
                         ),
-                      ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(
-                        planHead,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.black87,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  planPrice,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              )
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color:
+                          isHighlighted ? c.primary : c.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      planPrice,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            color: isHighlighted ? c.onPrimary : c.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ),
+                  if (priceSubtitle != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      priceSubtitle!,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 14),
           _PlanDetailRow(text: planDetails1),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           _PlanDetailRow(text: planDetails2),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           _PlanDetailRow(text: planDetails3),
         ],
       ),
@@ -119,11 +172,12 @@ class _PlanDetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.check_circle, color: Colors.white70, size: 18),
-        const SizedBox(width: 8),
+        Icon(Icons.check_circle_rounded, color: c.primary, size: 18),
+        const SizedBox(width: 10),
         Expanded(
           child: Text(
             text,

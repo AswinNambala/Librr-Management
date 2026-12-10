@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/data/models/books/books%20_class.dart';
 import 'package:librrr_management/features/books/controllers/books_utils.dart';
 import 'package:librrr_management/features/books/providers/book_providers.dart';
@@ -88,62 +89,82 @@ class _EditBooksState extends ConsumerState<EditBooks> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Scaffold(
-        appBar: const AppBarForAll(
-          appBarTitle: 'Edit Books',
-          navToBorrow: false,
-        ),
-        body: LayoutBuilder(builder: (context, constraints) {
-          bool isWeb = constraints.maxWidth > 600;
-          return SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(15),
+      backgroundColor: c.background,
+      appBar: const AppBarForAll(
+        appBarTitle: 'Edit Book',
+        navToBorrow: false,
+      ),
+      body: LayoutBuilder(builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
               child: Form(
                 key: _formKey,
                 child: Column(
                   children: [
-                    Container(
-                      height: isWeb ? 500 : 200,
-                      width: isWeb ? 500 : 200,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[200],
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: GestureDetector(
-                        onTap: () {
-                          BooksUtils.editBookImage(
-                              context: context,
-                              repository: ref.read(booksRepositoryProvider),
-                              currentImage: eBookImage,
-                              bookInfo: widget.editBookInfo,
-                              onImageUpdated: (newImage) {
-                                setState(() {
-                                  eBookImage = newImage;
-                                });
-                              });
-                        },
-                        child: eBookImage != null
-                            ? ClipRRect(
-                                borderRadius: BorderRadius.circular(15),
-                                child: Image.memory(
-                                  eBookImage!,
-                                  fit: BoxFit.cover,
-                                  height: isWeb ? 500 : 200,
-                                  width: isWeb ? 500 : 200,
-                                ),
-                              )
-                            : const Icon(Icons.menu_book, size: 60),
+                    GestureDetector(
+                      onTap: () {
+                        BooksUtils.editBookImage(
+                          context: context,
+                          repository: ref.read(booksRepositoryProvider),
+                          currentImage: eBookImage,
+                          bookInfo: widget.editBookInfo,
+                          onImageUpdated: (newImage) {
+                            setState(() {
+                              eBookImage = newImage;
+                            });
+                          },
+                        );
+                      },
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            height: 168,
+                            width: 128,
+                            decoration: BoxDecoration(
+                              color: c.surfaceContainerHigh,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: c.outlineVariant),
+                            ),
+                            child: eBookImage != null
+                                ? ClipRRect(
+                                    borderRadius: BorderRadius.circular(13),
+                                    child: Image.memory(
+                                      eBookImage!,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  )
+                                : Icon(Icons.menu_book_rounded,
+                                    size: 48, color: c.onSurfaceVariant),
+                          ),
+                          Positioned(
+                            right: -6,
+                            bottom: -6,
+                            child: Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: c.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: c.background, width: 2),
+                              ),
+                              child: Icon(Icons.edit_rounded,
+                                  size: 16, color: c.onPrimary),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    AllTextFormField(controller: eBookName, readOnly: true),
-                    const SizedBox(height: 15),
-                    AllTextFormField(controller: eAuthorName, readOnly: true),
-                    const SizedBox(height: 15),
-                    AllTextFormField(controller: eLanguage, readOnly: true),
-                    const SizedBox(height: 15),
+                    const SizedBox(height: 24),
                     AllTextFormField(
                       controller: eNumberOfBook,
+                      label: 'Stock Quantity',
                       hint: 'Update the stock',
                       keyboardType: TextInputType.number,
                       validator: (value) {
@@ -155,11 +176,10 @@ class _EditBooksState extends ConsumerState<EditBooks> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 15),
-                    AllTextFormField(controller: eGenre, readOnly: true),
-                    const SizedBox(height: 15),
+                    const SizedBox(height: 14),
                     AllTextFormField(
                       controller: ePrice,
+                      label: 'Book Price (₹)',
                       hint: 'Enter new price',
                       keyboardType: TextInputType.number,
                       validator: (value) {
@@ -171,48 +191,59 @@ class _EditBooksState extends ConsumerState<EditBooks> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 15),
-                    AllTextFormField(controller: eBookId, readOnly: true),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 20),
+                    const Divider(),
+                    const SizedBox(height: 14),
+                    AllTextFormField(
+                        controller: eBookName,
+                        label: 'Book Name',
+                        readOnly: true),
+                    const SizedBox(height: 12),
+                    AllTextFormField(
+                        controller: eAuthorName,
+                        label: 'Author Name',
+                        readOnly: true),
+                    const SizedBox(height: 12),
+                    AllTextFormField(
+                        controller: eLanguage,
+                        label: 'Language',
+                        readOnly: true),
+                    const SizedBox(height: 12),
+                    AllTextFormField(
+                        controller: eGenre, label: 'Genre', readOnly: true),
+                    const SizedBox(height: 12),
+                    AllTextFormField(
+                      controller: eBookId,
+                      label: 'Book ID',
+                      readOnly: true,
+                      isMono: true,
+                    ),
+                    const SizedBox(height: 28),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                                fixedSize: isWeb
-                                    ? const Size(400, 50)
-                                    : const Size(170, 40),
-                                backgroundColor:
-                                    Colors.black.withValues(alpha: 0.8)),
+                        Expanded(
+                          child: OutlinedButton(
                             onPressed: () => Navigator.pop(context),
-                            child: Text(
-                              'Cancel',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineSmall!
-                                  .copyWith(color: Colors.red),
-                            )),
-                        ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              fixedSize: isWeb
-                                  ? const Size(400, 50)
-                                  : const Size(170, 40),
-                              backgroundColor:
-                                  Colors.red.withValues(alpha: 0.8),
-                            ),
+                            child: const Text('Cancel'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
                             onPressed: _onUpdate,
-                            child: const Text(
-                              'Update',
-                              style:
-                                  TextStyle(fontSize: 24, color: Colors.white),
-                            )),
+                            child: const Text('Update'),
+                          ),
+                        ),
                       ],
-                    )
+                    ),
+                    const SizedBox(height: 16),
                   ],
                 ),
               ),
             ),
-          );
-        }));
+          ),
+        );
+      }),
+    );
   }
 }

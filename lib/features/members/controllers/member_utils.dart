@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:hive/hive.dart';
@@ -81,7 +81,7 @@ class MemberUtils {
           bookCount = standardPlanBookCount.toString();
           break;
         case 'Premium Plan':
-          expireDate = addMemberAddMonths(now, 6);
+          expireDate = addMemberAddMonths(now, 12);
           bookCount = maximumBookCount.toString();
           break;
         case 'Elite Plan':
@@ -137,7 +137,7 @@ class MemberUtils {
           count = standardPlanBookCount.toString();
           break;
         case 'Premium Plan':
-          expireDate = editMemberAddMonths(now, 6);
+          expireDate = editMemberAddMonths(now, 12);
           count = maximumBookCount.toString();
           break;
         case 'Elite Plan':

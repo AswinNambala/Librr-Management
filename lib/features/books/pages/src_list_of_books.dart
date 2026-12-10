@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:librrr_management/core/theme_class_notifier.dart';
 import 'package:librrr_management/features/books/providers/book_providers.dart';
 import 'package:librrr_management/features/books/widgets/book_add_section.dart';
 import 'package:librrr_management/features/books/widgets/book_list_section.dart';
@@ -35,76 +36,77 @@ class _ListOfBooksState extends ConsumerState<ListOfBooks> {
 
   @override
   Widget build(BuildContext context) {
-    // Always derived from the live Hive box via filteredBooksProvider —
-    // no more stale snapshot taken once in initState.
+    final c = context.appColors;
     final fliteredBooks = ref.watch(filteredBooksProvider);
     final isGridView = ref.watch(bookGridViewProvider);
     final bookNo = fliteredBooks.length.toString();
 
     return Scaffold(
+      backgroundColor: c.background,
       appBar: const AppBarForAll(
-        appBarTitle: 'Lists of Books',
+        appBarTitle: 'Library Books',
         navToBorrow: false,
       ),
       bottomNavigationBar: BottomNavBar(
-          currentIndex: 1,
-          onTap: (index) {
-            clearNavigateToHome(const DashboardScreen(), context);
-          }),
-      body: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-            gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomCenter,
-                colors: [
-              Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              Theme.of(context).colorScheme.surface
-            ])),
+        currentIndex: 1,
+        onTap: (index) {
+          clearNavigateToHome(const DashboardScreen(), context);
+        },
+      ),
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: Column(
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Library Books',
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "$bookNo books available",
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ],
+                Text(
+                  '$bookNo books available',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: c.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
                 ),
                 Container(
+                  padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5),
-                      color: Colors.black),
-                  child: IconButton(
-                      onPressed: () {
-                        ref.read(bookGridViewProvider.notifier).state =
-                            !isGridView;
-                      },
-                      icon: Icon(
-                        isGridView ? Icons.list : Icons.grid_view,
-                        size: 30,
-                        color: Colors.white,
-                      )),
+                    color: c.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: c.outlineVariant),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _ViewToggleButton(
+                        icon: Icons.view_list_rounded,
+                        isSelected: !isGridView,
+                        onTap: () => ref
+                            .read(bookGridViewProvider.notifier)
+                            .state = false,
+                      ),
+                      const SizedBox(width: 2),
+                      _ViewToggleButton(
+                        icon: Icons.grid_view_rounded,
+                        isSelected: isGridView,
+                        onTap: () => ref
+                            .read(bookGridViewProvider.notifier)
+                            .state = true,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
             SearchTextFormField(
-                hintText: 'Search books, Id....',
-                searchString: searchText,
-                suffixicons: Icons.filter_list_alt,
-                suffixOnPress: () => fliterBookByGenre(context, ref)),
-            const SizedBox(height: 15),
+              hintText: 'Search books, ID...',
+              searchString: searchText,
+              suffixicons: Icons.tune_rounded,
+              suffixOnPress: () => fliterBookByGenre(context, ref),
+            ),
+            const SizedBox(height: 12),
             const BooksListNavSection(),
+            const SizedBox(height: 12),
             Expanded(
               child: LayoutBuilder(builder: (context, constraints) {
                 int crossAxisCount = 2;
@@ -119,18 +121,31 @@ class _ListOfBooksState extends ConsumerState<ListOfBooks> {
                 }
 
                 if (fliteredBooks.isEmpty) {
-                  return const Center(child: Text('No Books available'));
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.menu_book_outlined,
+                            size: 48, color: c.outline),
+                        const SizedBox(height: 12),
+                        Text(
+                          'No Books available',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ],
+                    ),
+                  );
                 }
 
                 return isGridView
                     ? GridView.builder(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.only(bottom: 16),
                         gridDelegate:
                             SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: crossAxisCount,
-                          crossAxisSpacing: 15,
-                          mainAxisSpacing: 15,
-                          childAspectRatio: 0.65,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 0.62,
                         ),
                         itemCount: fliteredBooks.length,
                         itemBuilder: (context, index) {
@@ -141,8 +156,42 @@ class _ListOfBooksState extends ConsumerState<ListOfBooks> {
                       )
                     : BooksListingSection(fliteredBooks: fliteredBooks);
               }),
-            )
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ViewToggleButton extends StatelessWidget {
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _ViewToggleButton({
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        width: 34,
+        height: 32,
+        decoration: BoxDecoration(
+          color: isSelected ? c.primary : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(
+          icon,
+          size: 18,
+          color: isSelected ? c.onPrimary : c.onSurfaceVariant,
         ),
       ),
     );
