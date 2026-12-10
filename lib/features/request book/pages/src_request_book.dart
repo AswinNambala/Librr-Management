@@ -169,7 +169,7 @@ class _RequestBookScreenState extends ConsumerState<RequestBookScreen> {
                         Expanded(
                           child: ElevatedButton(
                             onPressed: _onSave,
-                            child: const Text('Save Request'),
+                            child: const Text('Save'),
                           ),
                         ),
                       ],
